@@ -1,0 +1,447 @@
+<?php
+/**
+ * Asset Manager — Phase 4.
+ *
+ * Handles all script/style enqueueing for frontend and admin.
+ *
+ * Phase 4 additions:
+ * - Inject accent_color, drawer_width, cart_icon_size into JS config.
+ * - Output CSS custom properties as inline <style> from PHP settings,
+ *   so the drawer reflects admin choices without a full page rebuild.
+ * - Admin assets enqueue without wp-color-picker dep (we use native
+ *   <input type="color"> with our own JS — lighter, no jQuery).
+ *
+ * Performance strategy:
+ * - Frontend loads only on WooCommerce-related pages by default.
+ * - 'load_assets_globally' forces load everywhere.
+ * - JS is deferred — never render-blocking.
+ * - Inline CSS vars: < 200 bytes — cheaper than an extra HTTP request.
+ *
+ * @package Cartexa
+ * @since   1.0.0
+ */
+
+namespace Cartexa;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Class Assets
+ *
+ * @since 1.0.0
+ */
+class Assets {
+
+	/** @var Assets|null */
+	private static ?Assets $instance = null;
+
+	public static function instance(): self {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+			self::$instance->hooks();
+		}
+		return self::$instance;
+	}
+
+	private function __construct() {}
+
+	// ─── Hooks ───────────────────────────────────────────────────
+
+	private function hooks(): void {
+		add_action( 'wp_enqueue_scripts',    array( $this, 'enqueue_frontend' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin' ) );
+	}
+
+	// ─── Frontend ─────────────────────────────────────────────────
+
+	/**
+	 * Enqueue frontend CSS + JS.
+	 *
+	 * @return void
+	 */
+	public function enqueue_frontend(): void {
+		if ( ! $this->should_load_frontend() ) {
+			return;
+		}
+
+		$this->register_styles();
+		$this->register_scripts();
+		$this->localize();
+	}
+
+	/**
+	 * Decide whether to load assets on the current page.
+	 *
+	 * @return bool
+	 */
+	private function should_load_frontend(): bool {
+		if ( is_admin() && ! wp_doing_ajax() ) {
+			return false;
+		}
+
+		if ( Settings::fetch_bool( 'load_assets_globally' ) ) {
+			return true;
+		}
+
+		if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) {
+			return true;
+		}
+
+		if ( is_front_page() || is_shop() ) {
+			return true;
+		}
+
+		/**
+		 * Filter to force-load Cartexa assets on any additional page type.
+		 *
+		 * @since 1.0.0
+		 * @param bool $should_load Default false.
+		 */
+		return (bool) apply_filters( 'cartexa_load_assets', false );
+	}
+
+	private function register_styles(): void {
+		// Core drawer styles.
+		wp_enqueue_style(
+			'cartexa-smart-cart',
+			CARTEXA_URL . 'frontend/css/cartexa.css',
+			array(),
+			CARTEXA_VERSION,
+			'all'
+		);
+
+		// Module styles — only when at least one module is active.
+		if ( $this->any_module_active() ) {
+			wp_enqueue_style(
+				'cartexa-modules',
+				CARTEXA_URL . 'frontend/css/cartexa-modules.css',
+				array( 'cartexa-smart-cart' ),
+				CARTEXA_VERSION,
+				'all'
+			);
+		}
+
+		// Inject dynamic CSS custom properties (accent color, drawer width,
+		// icon size) as an inline style attached to the main stylesheet handle.
+		// wp_add_inline_style() is the WP-compliant alternative to a raw <style> tag.
+		wp_add_inline_style( 'cartexa-smart-cart', $this->build_css_vars() );
+	}
+
+	/**
+	 * Build the CSS custom-properties string from saved settings.
+	 *
+	 * Returns a plain CSS string (no <style> wrapper) for use with
+	 * wp_add_inline_style(), which handles the wrapper itself.
+	 *
+	 * @return string
+	 */
+	private function build_css_vars(): string {
+		$s            = Settings::instance();
+		$accent       = $s->get_string( 'accent_color', '#7c3aed' );
+		$drawer_width = $s->get_int( 'drawer_width', 420 );
+		$icon_size    = $s->get_int( 'cart_icon_size', 22 );
+
+		// Clamp to safe ranges.
+		$drawer_width = max( 280, min( 680, $drawer_width ) );
+		$icon_size    = max( 16,  min( 40,  $icon_size ) );
+
+		// Sanitize hex color strictly.
+		$accent = sanitize_hex_color( $accent ) ?: '#7c3aed';
+
+		return sprintf(
+			':root{--cartexa-accent:%s;--cartexa-accent-dark:%s;--cartexa-drawer-width:%dpx;--cartexa-icon-size:%dpx;}',
+			esc_attr( $accent ),
+			esc_attr( $this->darken_hex( $accent, 15 ) ),
+			intval( $drawer_width ),
+			intval( $icon_size )
+		);
+	}
+
+	/**
+	 * Check whether the current page contains a specific WooCommerce Block.
+	 *
+	 * Used for Level 2 Block support — detects Block cart/checkout pages
+	 * so Cartexa can adjust its behaviour accordingly.
+	 *
+	 * Checks two sources:
+	 * 1. The current post content for the block name.
+	 * 2. WooCommerce's own page detection (is_cart / is_checkout).
+	 *
+	 * @param  string $block_name e.g. 'woocommerce/cart'
+	 * @return bool
+	 */
+	public static function page_has_block( string $block_name ): bool {
+		// Fast path: WC function available.
+		if ( 'woocommerce/cart' === $block_name && function_exists( 'is_cart' ) && is_cart() ) {
+			// Check if this cart page uses the Block or the shortcode.
+			$cart_page_id = wc_get_page_id( 'cart' );
+			if ( $cart_page_id > 0 ) {
+				$post = get_post( $cart_page_id );
+				if ( $post && function_exists( 'has_block' ) && has_block( $block_name, $post ) ) {
+					return true;
+				}
+			}
+		}
+
+		if ( 'woocommerce/checkout' === $block_name && function_exists( 'is_checkout' ) && is_checkout() ) {
+			$checkout_page_id = wc_get_page_id( 'checkout' );
+			if ( $checkout_page_id > 0 ) {
+				$post = get_post( $checkout_page_id );
+				if ( $post && function_exists( 'has_block' ) && has_block( $block_name, $post ) ) {
+					return true;
+				}
+			}
+		}
+
+		// Fallback: check current queried object.
+		if ( function_exists( 'has_block' ) && is_singular() ) {
+			return has_block( $block_name );
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns true if at least one non-drawer module is enabled.
+	 * Prevents loading the modules CSS on sites using only the drawer.
+	 *
+	 * @return bool
+	 */
+	private function any_module_active(): bool {
+		$module_keys = array(
+			'enable_floating_cart', 'enable_shipping_bar',
+			'enable_trust_badges',  'enable_scarcity',
+		);
+		foreach ( $module_keys as $key ) {
+			if ( Settings::fetch_bool( $key ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private function register_scripts(): void {
+		wp_enqueue_script(
+			'cartexa-smart-cart',
+			CARTEXA_URL . 'frontend/js/cartexa.js',
+			array(),
+			CARTEXA_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+	}
+
+	/**
+	 * Darken a hex color by a percentage for hover states.
+	 * Pure PHP — no imagemagick or GD required.
+	 *
+	 * @param  string $hex  Hex color (with #).
+	 * @param  int    $pct  Percentage to darken (0–100).
+	 * @return string Darkened hex color.
+	 */
+	private function darken_hex( string $hex, int $pct ): string {
+		$hex = ltrim( $hex, '#' );
+		if ( strlen( $hex ) !== 6 ) {
+			return '#' . $hex;
+		}
+
+		$r = max( 0, hexdec( substr( $hex, 0, 2 ) ) - (int) ( 255 * ( $pct / 100 ) ) );
+		$g = max( 0, hexdec( substr( $hex, 2, 2 ) ) - (int) ( 255 * ( $pct / 100 ) ) );
+		$b = max( 0, hexdec( substr( $hex, 4, 2 ) ) - (int) ( 255 * ( $pct / 100 ) ) );
+
+		return sprintf( '#%02x%02x%02x', $r, $g, $b );
+	}
+
+	/**
+	 * Pass PHP config to JavaScript.
+	 * Single payload — one inline script tag.
+	 *
+	 * Phase 4: added accentColor, drawerWidth, iconSize,
+	 * checkoutBtnText, viewCartBtnText.
+	 *
+	 * @return void
+	 */
+	private function localize(): void {
+		$s = Settings::instance();
+
+		$redirect_to_cart = 'yes' === get_option( 'woocommerce_cart_redirect_after_add', 'no' );
+
+		// Button labels: use saved value or fall back to translated default.
+		$checkout_label  = $s->get_string( 'checkout_btn_text' )  ?: esc_html__( 'Checkout',  'cartexa-smart-cart-for-woocommerce' );
+		$view_cart_label = $s->get_string( 'view_cart_btn_text' ) ?: esc_html__( 'View Cart', 'cartexa-smart-cart-for-woocommerce' );
+
+		$config = array(
+			// Core.
+			'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
+			'nonce'            => wp_create_nonce( Ajax::NONCE_ACTION ),
+			'version'          => CARTEXA_VERSION,
+
+			// Drawer behaviour.
+			'enableDrawer'     => $s->get_bool( 'enable_drawer' ),
+			'drawerPosition'   => $s->get_string( 'drawer_position', 'right' ),
+			'drawerTrigger'    => $s->get_string( 'drawer_trigger',  'both' ),
+			'animationStyle'   => $s->get_string( 'animation_style', 'slide' ),
+			'overlayClose'     => $s->get_bool( 'overlay_close', true ),
+			'drawerWidth'      => $s->get_int( 'drawer_width', 420 ),
+
+			// Display toggles.
+			'showSubtotal'     => $s->get_bool( 'show_subtotal',         true ),
+			'showCheckoutBtn'  => $s->get_bool( 'show_checkout_btn',     true ),
+			'showViewCartBtn'  => $s->get_bool( 'show_view_cart_btn',    true ),
+			'showBadge'        => $s->get_bool( 'show_item_count_badge', true ),
+			'showContinueBtn'  => $s->get_bool( 'show_continue_btn',     true ),
+			'showTaxNote'      => $s->get_bool( 'show_tax_note',         true ),
+
+			// Branding / theming.
+			'accentColor'      => sanitize_hex_color( $s->get_string( 'accent_color', '#7c3aed' ) ) ?: '#7c3aed',
+			'iconStyle'        => $s->get_string( 'cart_icon_style', 'bag' ),
+			'iconSize'         => $s->get_int( 'cart_icon_size', 22 ),
+
+			// URLs.
+			'cartUrl'          => esc_url( wc_get_cart_url() ),
+			'checkoutUrl'      => esc_url( wc_get_checkout_url() ),
+
+			// Block page detection flags — used by JS Level 2 Block support.
+			'isCartPage'       => is_cart(),
+			'isCheckoutPage'   => is_checkout(),
+			'hasCartBlock'     => self::page_has_block( 'woocommerce/cart' ),
+			'hasCheckoutBlock' => self::page_has_block( 'woocommerce/checkout' ),
+			'shopUrl'          => esc_url( wc_get_page_permalink( 'shop' ) ),
+
+			// WooCommerce flags.
+			'redirectToCart'   => $redirect_to_cart,
+
+			// Debug.
+			'debug'            => $s->get_bool( 'enable_debug_mode' ),
+
+			// i18n strings (JS rendering).
+			'i18n'             => array(
+				'removing'         => esc_html__( 'Removing…',            'cartexa-smart-cart-for-woocommerce' ),
+				'updating'         => esc_html__( 'Updating…',            'cartexa-smart-cart-for-woocommerce' ),
+				'emptyCart'        => esc_html__( 'Your cart is empty.',  'cartexa-smart-cart-for-woocommerce' ),
+				'continueShopping' => esc_html__( 'Continue Shopping',   'cartexa-smart-cart-for-woocommerce' ),
+				'viewCart'         => esc_html( $view_cart_label ),
+				'checkout'         => esc_html( $checkout_label ),
+				'subtotal'         => esc_html__( 'Subtotal',             'cartexa-smart-cart-for-woocommerce' ),
+				'outOfStock'       => esc_html__( 'Out of Stock',         'cartexa-smart-cart-for-woocommerce' ),
+				'applyingCoupon'   => esc_html__( 'Applying…',           'cartexa-smart-cart-for-woocommerce' ),
+				'addingToCart'     => esc_html__( 'Adding…',             'cartexa-smart-cart-for-woocommerce' ),
+				'addedToCart'      => esc_html__( 'Added!',              'cartexa-smart-cart-for-woocommerce' ),
+				'selectOptions'    => esc_html__( 'Select Options',      'cartexa-smart-cart-for-woocommerce' ),
+				'errorNetwork'     => esc_html__( 'Connection error. Please try again.',           'cartexa-smart-cart-for-woocommerce' ),
+				'errorGeneric'     => esc_html__( 'Something went wrong. Please refresh the page.','cartexa-smart-cart-for-woocommerce' ),
+			),
+
+			// ── Module configs ───────────────────────────────────────
+
+			// Shipping Bar.
+			'shippingBar'      => array(
+				'enabled'     => $s->get_bool( 'enable_shipping_bar' ),
+				'threshold'   => (float) $s->get_string( 'shipping_threshold', '50' ),
+				'msgProgress' => wp_kses_post( $s->get_string( 'shipping_bar_msg_progress', '' ) ),
+				'msgReached'  => wp_kses_post( $s->get_string( 'shipping_bar_msg_reached', '' ) ),
+				'barColor'    => sanitize_hex_color( $s->get_string( 'shipping_bar_color', '#10b981' ) ) ?: '#10b981',
+			),
+
+			// Scarcity messages.
+			'scarcity'         => array(
+				'enabled'   => $s->get_bool( 'enable_scarcity' ),
+				'threshold' => $s->get_int( 'scarcity_threshold', 5 ),
+				'message'   => sanitize_text_field( $s->get_string( 'scarcity_message', '' ) ),
+				'color'     => sanitize_hex_color( $s->get_string( 'scarcity_color', '#ef4444' ) ) ?: '#ef4444',
+			),
+
+		);
+
+		/**
+		 * Filter the JS config object.
+		 * Pro add-ons inject their own keys here.
+		 *
+		 * @since 1.0.0
+		 * @param array<string, mixed> $config
+		 */
+		$config = (array) apply_filters( 'cartexa_js_config', $config );
+
+		wp_localize_script( 'cartexa-smart-cart', 'cartexaConfig', $config );
+	}
+
+	// ─── Admin ───────────────────────────────────────────────────
+
+	/**
+	 * Enqueue admin assets — only on the Cartexa settings page.
+	 *
+	 * Phase 4: no wp-color-picker dep — we use native <input type="color">
+	 * with our own lightweight JS. Removes jQuery-UI dependency.
+	 *
+	 * @param string $hook Current admin page hook suffix.
+	 * @return void
+	 */
+	public function enqueue_admin( string $hook ): void {
+		if ( ! $this->is_cartexa_page( $hook ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'cartexa-admin',
+			CARTEXA_URL . 'admin/css/cartexa-admin.css',
+			array(),               // No wp-color-picker — vanilla color input.
+			CARTEXA_VERSION
+		);
+
+		wp_enqueue_script(
+			'cartexa-admin',
+			CARTEXA_URL . 'admin/js/cartexa-admin.js',
+			array(),               // Zero deps — pure vanilla JS.
+			CARTEXA_VERSION,
+			true
+		);
+
+		// Pass nonce, ajaxUrl, and i18n strings for the Export/Import tools tab
+		// via wp_add_inline_script() — WP-compliant; no raw <script> tag in templates.
+		$tools_config = array(
+			'nonce'   => wp_create_nonce( 'cartexa_export_import' ),
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+		);
+		wp_add_inline_script(
+			'cartexa-admin',
+			'window.cartexaToolsConfig = ' . wp_json_encode( $tools_config ) . ';',
+			'before'
+		);
+
+		// Localised strings for the export/import JS.
+		$l10n = array(
+			'exporting'     => esc_html__( 'Exporting…',                                    'cartexa-smart-cart-for-woocommerce' ),
+			'exportSettings'=> esc_html__( 'Export Settings',                                     'cartexa-smart-cart-for-woocommerce' ),
+			'importing'     => esc_html__( 'Importing…',                                    'cartexa-smart-cart-for-woocommerce' ),
+			'importSettings'=> esc_html__( 'Import Settings',                                     'cartexa-smart-cart-for-woocommerce' ),
+			'importSuccess' => esc_html__( '✓ Settings imported successfully. Reloading…', 'cartexa-smart-cart-for-woocommerce' ),
+			'importFailed'  => esc_html__( 'Import failed. Please check the file format.',        'cartexa-smart-cart-for-woocommerce' ),
+			'invalidJson'   => esc_html__( 'Invalid JSON file.',                                  'cartexa-smart-cart-for-woocommerce' ),
+		);
+		wp_add_inline_script(
+			'cartexa-admin',
+			'window.cartexaAdminL10n = ' . wp_json_encode( $l10n ) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * @param  string $hook
+	 * @return bool
+	 */
+	private function is_cartexa_page( string $hook ): bool {
+		return false !== strpos( $hook, 'cartexa-smart-cart-for-woocommerce' );
+	}
+
+	/**
+	 * Get URL of a plugin asset file.
+	 *
+	 * @param  string $path Path relative to plugin root.
+	 * @return string
+	 */
+	public static function url( string $path ): string {
+		return CARTEXA_URL . ltrim( $path, '/' );
+	}
+}

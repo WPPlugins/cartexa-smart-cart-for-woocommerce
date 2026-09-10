@@ -1,0 +1,988 @@
+/**
+ * Cartexa – Cart Suite for WooCommerce
+ * Admin Styles — Left Sidebar Navigation (Linear/Vercel Style)
+ *
+ * Layout:
+ *  .cartexa-admin-wrap
+ *    .cartexa-app
+ *      aside.cartexa-sidebar   (240px fixed left)
+ *      main.cartexa-main       (flex-1, scrollable)
+ *
+ * Design tokens: --ca-* prefix
+ * All component styles use BEM: .cartexa-sidebar__*, .cartexa-card__*, etc.
+ *
+ * @package Cartexa
+ * @since   1.0.0
+ */
+
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root {
+	--ca-violet:         #7c3aed;
+	--ca-violet-dark:    #6d28d9;
+	--ca-violet-light:   #ede9fe;
+	--ca-violet-mid:     #ddd6fe;
+	--ca-violet-glow:    rgba(124,58,237,.15);
+
+	--ca-white:          #ffffff;
+	--ca-bg:             #f7f7f8;
+	--ca-sidebar-bg:     #ffffff;
+	--ca-border:         #e8e8ec;
+	--ca-border-light:   #f0f0f3;
+
+	--ca-gray-50:        #fafafa;
+	--ca-gray-100:       #f4f4f5;
+	--ca-gray-200:       #e4e4e7;
+	--ca-gray-300:       #d1d5db;
+	--ca-gray-400:       #9ca3af;
+	--ca-gray-500:       #71717a;
+	--ca-gray-600:       #52525b;
+	--ca-gray-700:       #3f3f46;
+	--ca-gray-900:       #18181b;
+
+	--ca-success:        #10b981;
+	--ca-error:          #ef4444;
+
+	--ca-sidebar-w:      240px;
+	--ca-radius:         8px;
+	--ca-radius-lg:      12px;
+	--ca-radius-full:    999px;
+
+	--ca-shadow-xs:      0 1px 2px rgba(0,0,0,.05);
+	--ca-shadow-sm:      0 1px 3px rgba(0,0,0,.08);
+	--ca-shadow-card:    0 0 0 1px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
+
+	--ca-font:           -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--ca-mono:           "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+	--ca-dur:            .16s;
+	--ca-ease:           cubic-bezier(.4,0,.2,1);
+	--ca-spring:         cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ============================================================
+   2. BASE RESET
+   ============================================================ */
+.cartexa-admin-wrap *,
+.cartexa-admin-wrap *::before,
+.cartexa-admin-wrap *::after { box-sizing: border-box; }
+
+.cartexa-admin-wrap {
+	font-family: var(--ca-font);
+	color: var(--ca-gray-900);
+	font-size: 14px;
+	line-height: 1.5;
+	/* Override WP admin margin */
+	margin-left: -20px;
+	margin-right: 0;
+}
+
+/* ============================================================
+   3. APP SHELL — Two-column layout
+   ============================================================ */
+.cartexa-app {
+	display: flex;
+	min-height: calc(100vh - 32px);
+	background: var(--ca-bg);
+	position: relative;
+}
+
+/* ============================================================
+   4. LEFT SIDEBAR
+   ============================================================ */
+.cartexa-sidebar {
+	width: var(--ca-sidebar-w);
+	flex-shrink: 0;
+	background: var(--ca-sidebar-bg);
+	border-right: 1px solid var(--ca-border);
+	display: flex;
+	flex-direction: column;
+	position: sticky;
+	top: 32px;
+	height: calc(100vh - 32px);
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: thin;
+	scrollbar-color: var(--ca-gray-200) transparent;
+}
+
+/* ── Brand ── */
+.cartexa-sidebar__brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 18px 16px 14px;
+	border-bottom: 1px solid var(--ca-border-light);
+}
+
+.cartexa-sidebar__logo {
+	width: 36px;
+	height: 36px;
+	background: linear-gradient(135deg, var(--ca-violet) 0%, #a78bfa 100%);
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	flex-shrink: 0;
+	box-shadow: 0 2px 8px rgba(124,58,237,.35);
+}
+
+.cartexa-sidebar__brand-text { min-width: 0; }
+
+.cartexa-sidebar__brand-name {
+	display: block;
+	font-size: 14.5px;
+	font-weight: 700;
+	color: var(--ca-gray-900);
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.cartexa-sidebar__brand-version {
+	font-size: 11px;
+	color: var(--ca-gray-400);
+	font-weight: 500;
+}
+
+/* ── Navigation ── */
+.cartexa-sidebar__nav {
+	flex: 1;
+	padding: 8px 0 12px;
+}
+
+.cartexa-sidebar__group {
+	margin-bottom: 4px;
+}
+
+.cartexa-sidebar__group-label {
+	display: block;
+	font-size: 10.5px;
+	font-weight: 700;
+	color: var(--ca-gray-400);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	padding: 10px 16px 4px;
+}
+
+.cartexa-sidebar__item {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 12px 7px 14px;
+	margin: 1px 8px;
+	border-radius: var(--ca-radius);
+	color: var(--ca-gray-600);
+	font-size: 13.5px;
+	font-weight: 500;
+	text-decoration: none !important;
+	transition: background var(--ca-dur) var(--ca-ease),
+	            color var(--ca-dur) var(--ca-ease);
+	cursor: pointer;
+}
+
+.cartexa-sidebar__item:hover {
+	background: var(--ca-gray-100);
+	color: var(--ca-gray-900);
+}
+
+.cartexa-sidebar__item.is-active {
+	background: var(--ca-violet-light);
+	color: var(--ca-violet);
+	font-weight: 600;
+}
+
+.cartexa-sidebar__item-icon {
+	display: flex;
+	flex-shrink: 0;
+	color: inherit;
+	opacity: .75;
+}
+
+.cartexa-sidebar__item.is-active .cartexa-sidebar__item-icon { opacity: 1; }
+
+.cartexa-sidebar__item-label { flex: 1; min-width: 0; }
+
+/* ── Pro Upsell ── */
+.cartexa-sidebar__pro {
+	margin: 0 10px 12px;
+	padding: 12px;
+	background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+	border-radius: var(--ca-radius-lg);
+	position: relative;
+	overflow: hidden;
+}
+
+.cartexa-sidebar__pro::before {
+	content: '';
+	position: absolute;
+	top: -20px; right: -20px;
+	width: 80px; height: 80px;
+	background: radial-gradient(circle, rgba(124,58,237,.5), transparent 70%);
+	pointer-events: none;
+}
+
+.cartexa-sidebar__pro-inner {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.cartexa-sidebar__pro-icon {
+	font-size: 18px;
+	flex-shrink: 0;
+}
+
+.cartexa-sidebar__pro strong {
+	display: block;
+	font-size: 12.5px;
+	color: #fff;
+	font-weight: 700;
+	margin-bottom: 2px;
+}
+
+.cartexa-sidebar__pro p {
+	font-size: 11px;
+	color: rgba(255,255,255,.6);
+	margin: 0 !important;
+	line-height: 1.4;
+}
+
+.cartexa-sidebar__pro-btn {
+	display: block;
+	width: 100%;
+	padding: 8px;
+	text-align: center;
+	background: rgba(255,255,255,.12);
+	color: #fff !important;
+	font-size: 12px;
+	font-weight: 600;
+	border-radius: var(--ca-radius);
+	text-decoration: none !important;
+	border: 1px solid rgba(255,255,255,.18);
+	transition: background var(--ca-dur);
+}
+
+.cartexa-sidebar__pro-btn:hover {
+	background: rgba(255,255,255,.20);
+	color: #fff !important;
+}
+
+/* ============================================================
+   5. MAIN CONTENT AREA
+   ============================================================ */
+.cartexa-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+/* ── Title Bar ── */
+.cartexa-main__titlebar {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	padding: 24px 28px 0;
+	gap: 16px;
+}
+
+.cartexa-main__title {
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	color: var(--ca-gray-900) !important;
+	margin: 0 0 3px !important;
+	padding: 0 !important;
+	letter-spacing: -0.025em;
+	line-height: 1.2 !important;
+}
+
+.cartexa-main__subtitle {
+	font-size: 13px;
+	color: var(--ca-gray-500);
+	margin: 0 !important;
+}
+
+.cartexa-main__docs-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 6px 12px;
+	border: 1px solid var(--ca-border);
+	border-radius: var(--ca-radius-full);
+	font-size: 12.5px;
+	color: var(--ca-gray-600) !important;
+	text-decoration: none !important;
+	background: var(--ca-white);
+	transition: border-color var(--ca-dur), color var(--ca-dur);
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.cartexa-main__docs-link:hover {
+	border-color: var(--ca-violet);
+	color: var(--ca-violet) !important;
+}
+
+/* ── Notices ── */
+.cartexa-main__notices {
+	padding: 0 28px;
+}
+
+.cartexa-main__notices:empty { display: none; }
+
+.cartexa-admin-wrap .notice,
+.cartexa-admin-wrap .updated {
+	border-radius: var(--ca-radius-lg) !important;
+	border-left-width: 4px !important;
+	margin: 16px 0 0 !important;
+	padding: 10px 14px !important;
+	box-shadow: none !important;
+}
+
+.cartexa-admin-wrap .notice-success,
+.cartexa-admin-wrap .updated {
+	border-left-color: var(--ca-success) !important;
+	background: #f0fdf4 !important;
+}
+
+.cartexa-admin-wrap .notice-success p,
+.cartexa-admin-wrap .updated p { color: #166534; font-weight: 500; }
+
+/* ============================================================
+   6. SECTION WRAPPER
+   ============================================================ */
+.cartexa-section {
+	padding: 20px 28px 100px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* ============================================================
+   7. CARDS
+   ============================================================ */
+.cartexa-card {
+	background: var(--ca-white);
+	border: 1px solid var(--ca-border);
+	border-radius: var(--ca-radius-lg);
+	overflow: hidden;
+	box-shadow: var(--ca-shadow-card);
+}
+
+.cartexa-card__head {
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--ca-border-light);
+	background: var(--ca-gray-50);
+}
+
+.cartexa-card__head h2 {
+	font-size: 12.5px !important;
+	font-weight: 700 !important;
+	color: var(--ca-gray-700) !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.cartexa-card__head h2::before {
+	content: '';
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	background: linear-gradient(135deg, var(--ca-violet), #a78bfa);
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+
+.cartexa-card__body { padding: 0; }
+
+.cartexa-card--muted { background: var(--ca-gray-50); }
+
+/* ============================================================
+   8. FIELD ROWS
+   ============================================================ */
+.cartexa-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--ca-border-light);
+	transition: background var(--ca-dur);
+}
+
+.cartexa-row:last-child { border-bottom: none; }
+
+.cartexa-row:hover { background: var(--ca-gray-50); }
+
+.cartexa-row--toggle { align-items: center; }
+
+.cartexa-row--highlight {
+	background: var(--ca-violet-light);
+	border-top: 1px solid var(--ca-violet-mid);
+}
+
+.cartexa-row--highlight:hover { background: #e5deff; }
+
+.cartexa-row__label {
+	flex: 1;
+	min-width: 0;
+}
+
+.cartexa-row__label label {
+	font-size: 13.5px;
+	font-weight: 500;
+	color: var(--ca-gray-700);
+	display: block;
+	cursor: pointer;
+	margin: 0;
+	line-height: 1.4;
+}
+
+.cartexa-row__desc {
+	font-size: 12px;
+	color: var(--ca-gray-400);
+	margin: 3px 0 0 !important;
+	line-height: 1.5;
+}
+
+.cartexa-row__control {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+}
+
+/* ============================================================
+   9. TOGGLE SWITCH
+   ============================================================ */
+.cartexa-toggle {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+	position: relative;
+	user-select: none;
+}
+
+.cartexa-toggle input[type="checkbox"] {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.cartexa-toggle__track {
+	width: 44px;
+	height: 24px;
+	background: var(--ca-gray-300);
+	border-radius: var(--ca-radius-full);
+	position: relative;
+	transition: background var(--ca-dur) var(--ca-ease);
+}
+
+.cartexa-toggle__thumb {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 18px;
+	height: 18px;
+	background: #fff;
+	border-radius: 50%;
+	box-shadow: 0 1px 4px rgba(0,0,0,.18);
+	transition: transform var(--ca-dur) var(--ca-spring);
+}
+
+.cartexa-toggle input:checked + .cartexa-toggle__track {
+	background: var(--ca-violet);
+}
+
+.cartexa-toggle input:checked + .cartexa-toggle__track .cartexa-toggle__thumb {
+	transform: translateX(20px);
+}
+
+.cartexa-toggle:hover .cartexa-toggle__track { filter: brightness(.95); }
+
+.cartexa-toggle input:focus-visible + .cartexa-toggle__track {
+	outline: 2px solid var(--ca-violet);
+	outline-offset: 2px;
+}
+
+/* ============================================================
+   10. SELECT
+   ============================================================ */
+.cartexa-select {
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: var(--ca-white);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 10px center;
+	background-size: 14px;
+	border: 1.5px solid var(--ca-border);
+	border-radius: var(--ca-radius);
+	padding: 8px 32px 8px 11px;
+	font-size: 13.5px;
+	font-family: var(--ca-font);
+	color: var(--ca-gray-900);
+	min-width: 180px;
+	cursor: pointer;
+	transition: border-color var(--ca-dur), box-shadow var(--ca-dur);
+	box-shadow: var(--ca-shadow-xs);
+}
+
+.cartexa-select:hover  { border-color: var(--ca-gray-300); }
+.cartexa-select:focus  {
+	outline: none;
+	border-color: var(--ca-violet);
+	box-shadow: 0 0 0 3px var(--ca-violet-glow);
+}
+
+/* ============================================================
+   11. TEXT INPUT
+   ============================================================ */
+.cartexa-text-input {
+	border: 1.5px solid var(--ca-border) !important;
+	border-radius: var(--ca-radius) !important;
+	padding: 8px 11px !important;
+	font-size: 13.5px !important;
+	font-family: var(--ca-font) !important;
+	color: var(--ca-gray-900) !important;
+	background: var(--ca-white) !important;
+	min-width: 280px;
+	max-width: 360px;
+	width: 100%;
+	transition: border-color var(--ca-dur), box-shadow var(--ca-dur) !important;
+	box-shadow: var(--ca-shadow-xs) !important;
+}
+
+.cartexa-text-input:hover { border-color: var(--ca-gray-300) !important; }
+.cartexa-text-input:focus {
+	outline: none !important;
+	border-color: var(--ca-violet) !important;
+	box-shadow: 0 0 0 3px var(--ca-violet-glow) !important;
+}
+.cartexa-text-input::placeholder { color: var(--ca-gray-400); }
+
+/* ============================================================
+   12. RANGE SLIDER
+   ============================================================ */
+.cartexa-range-wrap {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.cartexa-range {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 200px;
+	height: 4px;
+	background: var(--ca-gray-200);
+	border-radius: var(--ca-radius-full);
+	cursor: pointer;
+	outline: none;
+}
+
+.cartexa-range::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--ca-violet);
+	cursor: pointer;
+	box-shadow: 0 1px 4px rgba(124,58,237,.35);
+	transition: transform var(--ca-dur);
+}
+
+.cartexa-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.cartexa-range::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--ca-violet);
+	cursor: pointer;
+	border: none;
+	box-shadow: 0 1px 4px rgba(124,58,237,.35);
+}
+
+.cartexa-range-value {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 2px;
+	min-width: 44px;
+}
+
+.cartexa-range-value__num {
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--ca-violet);
+	font-variant-numeric: tabular-nums;
+}
+
+.cartexa-range-value__unit {
+	font-size: 11px;
+	color: var(--ca-gray-400);
+}
+
+/* ============================================================
+   13. ICON PICKER
+   ============================================================ */
+.cartexa-icon-picker {
+	display: flex;
+	gap: 10px;
+}
+
+.cartexa-icon-option {
+	position: relative;
+	cursor: pointer;
+}
+
+.cartexa-icon-option__input {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.cartexa-icon-option__icon {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 14px 18px 10px;
+	border: 2px solid var(--ca-border);
+	border-radius: var(--ca-radius-lg);
+	background: var(--ca-white);
+	color: var(--ca-gray-500);
+	transition: all var(--ca-dur);
+	min-width: 78px;
+}
+
+.cartexa-icon-option__label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--ca-gray-400);
+	display: block;
+}
+
+.cartexa-icon-option:hover .cartexa-icon-option__icon,
+.cartexa-icon-option__input:checked + .cartexa-icon-option__icon,
+.cartexa-icon-option.is-selected .cartexa-icon-option__icon {
+	border-color: var(--ca-violet);
+	background: var(--ca-violet-light);
+	color: var(--ca-violet);
+	box-shadow: 0 0 0 3px var(--ca-violet-glow);
+}
+
+.cartexa-icon-option__input:checked ~ .cartexa-icon-option__label,
+.cartexa-icon-option.is-selected .cartexa-icon-option__label {
+	color: var(--ca-violet);
+}
+
+/* ============================================================
+   14. COLOR PICKER
+   ============================================================ */
+.cartexa-color-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.cartexa-color-input {
+	width: 40px;
+	height: 40px;
+	border-radius: var(--ca-radius);
+	border: 2px solid var(--ca-border);
+	padding: 2px;
+	cursor: pointer;
+	background: var(--ca-white);
+	transition: border-color var(--ca-dur);
+	flex-shrink: 0;
+}
+
+.cartexa-color-input:hover { border-color: var(--ca-gray-300); }
+.cartexa-color-input:focus { outline: none; border-color: var(--ca-violet); }
+
+.cartexa-color-hex {
+	width: 96px;
+	border: 1.5px solid var(--ca-border) !important;
+	border-radius: var(--ca-radius) !important;
+	padding: 8px 10px !important;
+	font-size: 12.5px !important;
+	font-family: var(--ca-mono) !important;
+	color: var(--ca-gray-700) !important;
+	background: var(--ca-white) !important;
+	text-transform: uppercase;
+	transition: border-color var(--ca-dur) !important;
+}
+
+.cartexa-color-hex:focus {
+	outline: none !important;
+	border-color: var(--ca-violet) !important;
+	box-shadow: 0 0 0 3px var(--ca-violet-glow) !important;
+}
+
+.cartexa-color-reset {
+	width: 32px;
+	height: 32px;
+	border: 1.5px solid var(--ca-border);
+	border-radius: var(--ca-radius);
+	background: var(--ca-white);
+	color: var(--ca-gray-400);
+	font-size: 16px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: all var(--ca-dur);
+}
+
+.cartexa-color-reset:hover {
+	border-color: var(--ca-violet);
+	color: var(--ca-violet);
+	background: var(--ca-violet-light);
+}
+
+.cartexa-color-presets {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.cartexa-color-preset {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	border: 2px solid transparent;
+	cursor: pointer;
+	transition: transform var(--ca-dur), border-color var(--ca-dur);
+	padding: 0;
+}
+
+.cartexa-color-preset:hover { transform: scale(1.15); }
+.cartexa-color-preset.is-active { border-color: rgba(0,0,0,.25); transform: scale(1.15); }
+.cartexa-color-preset:focus-visible { outline: 2px solid var(--ca-violet); outline-offset: 2px; }
+
+/* ============================================================
+   15. SHORTCODE BOX
+   ============================================================ */
+.cartexa-shortcode-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+.cartexa-copy-code {
+	font-family: var(--ca-mono);
+	font-size: 12.5px;
+	color: var(--ca-violet);
+	background: var(--ca-violet-light);
+	padding: 7px 12px;
+	border-radius: var(--ca-radius);
+	border: 1px solid var(--ca-violet-mid);
+	cursor: pointer;
+	user-select: all;
+	transition: background var(--ca-dur);
+}
+
+.cartexa-copy-code:hover { background: var(--ca-violet-mid); }
+
+.cartexa-copy-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 7px 12px;
+	border: 1.5px solid var(--ca-violet);
+	background: var(--ca-white);
+	color: var(--ca-violet);
+	font-size: 12px;
+	font-weight: 600;
+	border-radius: var(--ca-radius);
+	cursor: pointer;
+	transition: all var(--ca-dur);
+	font-family: var(--ca-font);
+}
+
+.cartexa-copy-btn:hover { background: var(--ca-violet); color: #fff; }
+.cartexa-copy-btn.is-copied { background: var(--ca-success); border-color: var(--ca-success); color: #fff; }
+
+/* ============================================================
+   16. SYSTEM TABLE
+   ============================================================ */
+.cartexa-sys-table { width: 100%; border-collapse: collapse; }
+
+.cartexa-sys-table tr { border-bottom: 1px solid var(--ca-border-light); }
+.cartexa-sys-table tr:last-child { border-bottom: none; }
+
+.cartexa-sys-table td { padding: 10px 20px; font-size: 13px; }
+
+.cartexa-sys-table__label { color: var(--ca-gray-500); font-weight: 500; }
+.cartexa-sys-table__value {
+	font-family: var(--ca-mono);
+	font-size: 12.5px;
+	color: var(--ca-gray-700);
+	font-weight: 600;
+	text-align: right;
+}
+
+/* ============================================================
+   17. STICKY SAVE FOOTER
+   ============================================================ */
+.cartexa-save-footer {
+	position: fixed;
+	bottom: 0;
+	left: var(--ca-sidebar-w);
+	right: 0;
+	z-index: 100;
+	background: rgba(255,255,255,.92);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-top: 1px solid var(--ca-border);
+	box-shadow: 0 -2px 16px rgba(0,0,0,.06);
+}
+
+.cartexa-save-footer__inner {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 14px;
+	padding: 12px 28px;
+}
+
+.cartexa-save-status {
+	font-size: 13px;
+	color: var(--ca-success);
+	font-weight: 500;
+	opacity: 0;
+	transition: opacity .3s;
+}
+
+.cartexa-save-status.is-visible { opacity: 1; }
+
+/* Override WP default submit button */
+.cartexa-save-btn.button-primary,
+input#submit.cartexa-save-btn {
+	background: linear-gradient(135deg, var(--ca-violet) 0%, #a78bfa 100%) !important;
+	border-color: var(--ca-violet) !important;
+	color: #fff !important;
+	padding: 9px 24px !important;
+	height: auto !important;
+	font-size: 13.5px !important;
+	font-weight: 600 !important;
+	border-radius: var(--ca-radius-full) !important;
+	text-shadow: none !important;
+	box-shadow: 0 2px 10px rgba(124,58,237,.30) !important;
+	transition: all var(--ca-dur) !important;
+	cursor: pointer;
+	letter-spacing: 0.01em;
+}
+
+.cartexa-save-btn.button-primary:hover {
+	background: linear-gradient(135deg, var(--ca-violet-dark) 0%, var(--ca-violet) 100%) !important;
+	border-color: var(--ca-violet-dark) !important;
+	transform: translateY(-1px);
+	box-shadow: 0 4px 16px rgba(124,58,237,.40) !important;
+}
+
+.cartexa-save-btn.button-primary:active { transform: translateY(0); }
+
+/* ============================================================
+   18. SETTINGS FORM — hide WP table markup
+   ============================================================ */
+.cartexa-settings-form .form-table { display: none; }
+.cartexa-settings-form > h2 { display: none !important; }
+.cartexa-settings-form p.submit { display: none; }
+
+/* ============================================================
+   19. PLUGIN ACTION LINKS
+   ============================================================ */
+/* Inline via PHP */
+
+/* ============================================================
+   20. RESPONSIVE
+   ============================================================ */
+@media (max-width: 960px) {
+	:root { --ca-sidebar-w: 200px; }
+}
+
+@media (max-width: 782px) {
+	.cartexa-app { flex-direction: column; }
+
+	.cartexa-sidebar {
+		width: 100%;
+		height: auto;
+		position: static;
+		flex-direction: row;
+		flex-wrap: wrap;
+		padding: 0;
+		border-right: none;
+		border-bottom: 1px solid var(--ca-border);
+	}
+
+	.cartexa-sidebar__brand { border-bottom: none; }
+	.cartexa-sidebar__nav { padding: 0 8px 8px; }
+	.cartexa-sidebar__group { display: flex; flex-wrap: wrap; align-items: center; }
+	.cartexa-sidebar__group-label { width: 100%; }
+	.cartexa-sidebar__item { padding: 6px 10px; font-size: 12.5px; }
+	.cartexa-sidebar__pro { display: none; }
+
+	.cartexa-save-footer { left: 0; }
+
+	.cartexa-row { flex-wrap: wrap; gap: 10px; }
+	.cartexa-row__control { flex-shrink: 1; }
+	.cartexa-text-input { min-width: 0; max-width: 100%; }
+	.cartexa-select { min-width: 0; }
+}
+
+/* ── Save Button — compact size fix ─────────────────────────── */
+.cartly-save-footer {
+	padding: 0;
+}
+
+.cartly-save-footer__inner {
+	padding: 8px 24px !important;
+}
+
+#submit.cartly-save-btn.button-primary,
+.cartly-save-btn.button-primary {
+	padding: 0 18px !important;
+	height: 34px !important;
+	line-height: 34px !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	border-radius: 20px !important;
+	background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%) !important;
+	border-color: #7c3aed !important;
+	color: #fff !important;
+	text-shadow: none !important;
+	box-shadow: 0 2px 8px rgba(124,58,237,.3) !important;
+	cursor: pointer;
+	vertical-align: middle;
+	display: inline-block !important;
+}
+
+#submit.cartly-save-btn.button-primary:hover,
+.cartly-save-btn.button-primary:hover {
+	background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%) !important;
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(124,58,237,.35) !important;
+}
+
+/* ── Titlebar — no right side ────────────────────────────────── */
+.cartly-main__titlebar {
+	padding: 20px 28px 0;
+}
+
+.cartly-main__titlebar-left { width: 100%; }
+
+/* ── Sidebar — no Pro section gap ───────────────────────────── */
+.cartly-sidebar__nav { padding-bottom: 16px; }

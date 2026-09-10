@@ -1,0 +1,955 @@
+/**
+ * Cartexa – Cart Suite for WooCommerce
+ * Frontend Styles
+ *
+ * Architecture: BEM naming (.cartexa-drawer__element--modifier)
+ * Tokens: CSS custom properties for easy theme overriding
+ * Motion: respects prefers-reduced-motion
+ * Responsive: mobile-first
+ *
+ * @package Cartexa
+ * @since   1.0.0
+ */
+
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root {
+	--cartexa-accent:        #7c3aed;
+	--cartexa-accent-dark:   #6d28d9;
+	--cartexa-accent-hover:  #8b5cf6;
+	--cartexa-accent-light:  #ede9fe;
+	--cartexa-accent-mid:    #ddd6fe;
+
+	--cartexa-white:         #ffffff;
+	--cartexa-gray-50:       #f9fafb;
+	--cartexa-gray-100:      #f3f4f6;
+	--cartexa-gray-200:      #e5e7eb;
+	--cartexa-gray-300:      #d1d5db;
+	--cartexa-gray-400:      #9ca3af;
+	--cartexa-gray-500:      #6b7280;
+	--cartexa-gray-700:      #374151;
+	--cartexa-gray-900:      #111827;
+
+	--cartexa-danger:        #ef4444;
+	--cartexa-danger-light:  #fee2e2;
+	--cartexa-success:       #10b981;
+
+	--cartexa-drawer-width:  420px;
+	--cartexa-header-h:      64px;
+	--cartexa-z-overlay:     99998;
+	--cartexa-z-drawer:      99999;
+
+	--cartexa-shadow-right:  -8px 0 40px rgba(0,0,0,.13), -2px 0 8px rgba(0,0,0,.07);
+	--cartexa-shadow-left:    8px 0 40px rgba(0,0,0,.13),  2px 0 8px rgba(0,0,0,.07);
+	--cartexa-shadow-sm:      0 1px 3px rgba(0,0,0,.08);
+	--cartexa-shadow-btn:     0 2px 8px rgba(124,58,237,.30);
+
+	--cartexa-radius-sm:     6px;
+	--cartexa-radius:        10px;
+	--cartexa-radius-lg:     14px;
+	--cartexa-radius-full:   999px;
+
+	--cartexa-dur:           .26s;
+	--cartexa-ease:          cubic-bezier(.4,0,.2,1);
+
+	--cartexa-font:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ============================================================
+   2. OVERLAY
+   ============================================================ */
+.cartexa-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(10, 10, 20, .55);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+	z-index: var(--cartexa-z-overlay);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--cartexa-dur) var(--cartexa-ease);
+}
+
+.cartexa-overlay.is-visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* ============================================================
+   3. DRAWER SHELL & ANIMATIONS
+   ============================================================ */
+.cartexa-drawer {
+	position: fixed;
+	top: 0;
+	bottom: 0;
+	width: var(--cartexa-drawer-width);
+	max-width: 96vw;
+	background: var(--cartexa-white);
+	z-index: var(--cartexa-z-drawer);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	font-family: var(--cartexa-font);
+	will-change: transform;
+}
+
+.cartexa-drawer--right {
+	right: 0;
+	box-shadow: var(--cartexa-shadow-right);
+	transform: translateX(100%);
+	transition: transform var(--cartexa-dur) var(--cartexa-ease);
+}
+
+.cartexa-drawer--left {
+	left: 0;
+	box-shadow: var(--cartexa-shadow-left);
+	transform: translateX(-100%);
+	transition: transform var(--cartexa-dur) var(--cartexa-ease);
+}
+
+.cartexa-drawer.is-open {
+	transform: translateX(0) !important;
+}
+
+/* Fade variant */
+.cartexa-drawer--anim-fade {
+	transform: none !important;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--cartexa-dur) var(--cartexa-ease) !important;
+}
+.cartexa-drawer--anim-fade.is-open {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+/* No animation */
+.cartexa-drawer--anim-none { transition: none !important; }
+
+/* Body scroll lock */
+body.cartexa-enabled.cartexa-drawer-active { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+	.cartexa-drawer, .cartexa-overlay { transition: none !important; }
+}
+
+/* ============================================================
+   4. DRAWER HEADER
+   ============================================================ */
+.cartexa-drawer__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 0 20px;
+	height: var(--cartexa-header-h);
+	border-bottom: 1px solid var(--cartexa-gray-200);
+	flex-shrink: 0;
+}
+
+.cartexa-drawer__title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.cartexa-drawer__title {
+	font-size: 17px !important;
+	font-weight: 700 !important;
+	color: var(--cartexa-gray-900) !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	line-height: 1.2 !important;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.cartexa-drawer__count {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 3px 9px;
+	background: var(--cartexa-accent-light);
+	border-radius: var(--cartexa-radius-full);
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--cartexa-accent);
+}
+
+.cartexa-drawer__count-num { font-variant-numeric: tabular-nums; }
+
+.cartexa-drawer__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border: none;
+	background: var(--cartexa-gray-100);
+	border-radius: var(--cartexa-radius-full);
+	cursor: pointer;
+	color: var(--cartexa-gray-700);
+	transition: background var(--cartexa-dur) var(--cartexa-ease), transform var(--cartexa-dur) var(--cartexa-ease);
+	flex-shrink: 0;
+	padding: 0;
+}
+.cartexa-drawer__close:hover { background: var(--cartexa-gray-200); transform: rotate(90deg); }
+.cartexa-drawer__close:focus-visible { outline: 2px solid var(--cartexa-accent); outline-offset: 2px; }
+
+/* ============================================================
+   5. DRAWER BODY — SCROLLABLE
+   ============================================================ */
+.cartexa-drawer__body {
+	flex: 1;
+	overflow-y: auto;
+	overflow-x: hidden;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: thin;
+	scrollbar-color: var(--cartexa-gray-200) transparent;
+}
+.cartexa-drawer__body::-webkit-scrollbar { width: 4px; }
+.cartexa-drawer__body::-webkit-scrollbar-track { background: transparent; }
+.cartexa-drawer__body::-webkit-scrollbar-thumb { background: var(--cartexa-gray-200); border-radius: var(--cartexa-radius-full); }
+
+.cartexa-drawer__items { padding: 8px 0; }
+
+/* ============================================================
+   6. CART ITEM ROW
+   ============================================================ */
+.cartexa-cart-item {
+	display: grid;
+	grid-template-columns: 76px 1fr auto;
+	gap: 0 14px;
+	align-items: start;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--cartexa-gray-200);
+	position: relative;
+	transition: background var(--cartexa-dur) var(--cartexa-ease);
+}
+.cartexa-cart-item:last-child { border-bottom: none; }
+.cartexa-cart-item:hover { background: var(--cartexa-gray-50); }
+
+/* Remove animation */
+.cartexa-cart-item.is-removing {
+	opacity: 0;
+	transform: translateX(30px);
+	transition: opacity .22s ease, transform .22s ease;
+	pointer-events: none;
+}
+
+/* Thumbnail */
+.cartexa-cart-item__thumb {
+	grid-row: 1 / 3;
+	width: 76px;
+	height: 76px;
+	border-radius: var(--cartexa-radius);
+	overflow: hidden;
+	background: var(--cartexa-gray-100);
+	border: 1px solid var(--cartexa-gray-200);
+	flex-shrink: 0;
+}
+.cartexa-cart-item__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Info */
+.cartexa-cart-item__info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.cartexa-cart-item__name {
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--cartexa-gray-900);
+	text-decoration: none;
+	line-height: 1.4;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	transition: color .15s;
+}
+.cartexa-cart-item__name:hover { color: var(--cartexa-accent); }
+
+.cartexa-cart-item__meta { font-size: 11.5px; color: var(--cartexa-gray-500); line-height: 1.5; }
+.cartexa-cart-item__meta dl, .cartexa-cart-item__meta p { margin: 0; }
+
+/* Qty + price row */
+.cartexa-cart-item__qty-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+/* Qty stepper */
+.cartexa-qty-ctrl {
+	display: inline-flex;
+	align-items: center;
+	border: 1.5px solid var(--cartexa-gray-300);
+	border-radius: var(--cartexa-radius-full);
+	overflow: hidden;
+	background: var(--cartexa-white);
+	transition: border-color .15s;
+}
+.cartexa-qty-ctrl:focus-within { border-color: var(--cartexa-accent); box-shadow: 0 0 0 3px rgba(124,58,237,.12); }
+
+.cartexa-qty-btn {
+	width: 30px;
+	height: 30px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px;
+	font-weight: 500;
+	color: var(--cartexa-gray-700);
+	transition: background .15s, color .15s;
+	padding: 0;
+	line-height: 1;
+	flex-shrink: 0;
+}
+.cartexa-qty-btn:hover:not(:disabled) { background: var(--cartexa-gray-100); color: var(--cartexa-accent); }
+.cartexa-qty-btn:disabled { opacity: .35; cursor: not-allowed; }
+.cartexa-qty-btn:focus-visible { outline: none; background: var(--cartexa-accent-light); color: var(--cartexa-accent); }
+
+.cartexa-qty-input {
+	width: 32px;
+	height: 30px;
+	border: none;
+	border-left: 1px solid var(--cartexa-gray-200);
+	border-right: 1px solid var(--cartexa-gray-200);
+	text-align: center;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--cartexa-gray-900);
+	background: var(--cartexa-white);
+	padding: 0;
+	font-family: var(--cartexa-font);
+	-moz-appearance: textfield;
+}
+.cartexa-qty-input::-webkit-inner-spin-button,
+.cartexa-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.cartexa-qty-input:focus { outline: none; }
+
+.cartexa-cart-item__line-price {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--cartexa-gray-900);
+	white-space: nowrap;
+	letter-spacing: -0.01em;
+}
+
+/* Remove button */
+.cartexa-cart-item__remove {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	color: var(--cartexa-gray-400);
+	border-radius: var(--cartexa-radius-full);
+	transition: background var(--cartexa-dur) var(--cartexa-ease), color var(--cartexa-dur) var(--cartexa-ease), transform var(--cartexa-dur) var(--cartexa-ease);
+	padding: 0;
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+.cartexa-cart-item__remove:hover { background: var(--cartexa-danger-light); color: var(--cartexa-danger); transform: scale(1.1); }
+.cartexa-cart-item__remove:focus-visible { outline: 2px solid var(--cartexa-danger); outline-offset: 2px; }
+
+/* ============================================================
+   7. EMPTY CART
+   ============================================================ */
+.cartexa-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 48px 32px;
+	min-height: 300px;
+}
+
+.cartexa-empty__icon {
+	width: 72px;
+	height: 72px;
+	background: var(--cartexa-accent-light);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 20px;
+	color: var(--cartexa-accent);
+}
+
+.cartexa-empty__title { font-size: 16px; font-weight: 700; color: var(--cartexa-gray-900); margin: 0 0 8px; }
+.cartexa-empty__message { font-size: 13.5px; color: var(--cartexa-gray-500); line-height: 1.6; margin: 0 0 24px; }
+
+.cartexa-empty__cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 11px 24px;
+	background: var(--cartexa-accent);
+	color: var(--cartexa-white);
+	font-size: 13.5px;
+	font-weight: 600;
+	border-radius: var(--cartexa-radius-full);
+	text-decoration: none;
+	transition: background var(--cartexa-dur) var(--cartexa-ease), transform var(--cartexa-dur) var(--cartexa-ease), box-shadow var(--cartexa-dur) var(--cartexa-ease);
+	box-shadow: var(--cartexa-shadow-btn);
+}
+.cartexa-empty__cta:hover {
+	background: var(--cartexa-accent-dark);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 14px rgba(124,58,237,.40);
+	color: var(--cartexa-white);
+}
+
+/* ============================================================
+   8. DRAWER FOOTER
+   ============================================================ */
+.cartexa-drawer__footer {
+	border-top: 1px solid var(--cartexa-gray-200);
+	background: var(--cartexa-white);
+	padding: 16px 20px 20px;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.cartexa-drawer__subtotal {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--cartexa-gray-200);
+}
+.cartexa-drawer__subtotal-label { font-size: 13px; color: var(--cartexa-gray-500); font-weight: 500; }
+.cartexa-drawer__subtotal-value { font-size: 18px; font-weight: 800; color: var(--cartexa-gray-900); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: opacity .2s; }
+.cartexa-drawer__subtotal-value.is-updating { opacity: .45; }
+
+.cartexa-drawer__actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* Checkout button */
+.cartexa-btn--checkout {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 14px 20px;
+	background: linear-gradient(135deg, var(--cartexa-accent) 0%, #a78bfa 100%);
+	color: var(--cartexa-white);
+	font-size: 15px;
+	font-weight: 700;
+	border-radius: var(--cartexa-radius-full);
+	text-decoration: none;
+	border: none;
+	cursor: pointer;
+	transition: all var(--cartexa-dur) var(--cartexa-ease);
+	box-shadow: var(--cartexa-shadow-btn);
+	letter-spacing: -0.01em;
+}
+.cartexa-btn--checkout:hover {
+	background: linear-gradient(135deg, var(--cartexa-accent-dark) 0%, var(--cartexa-accent) 100%);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 18px rgba(124,58,237,.45);
+	color: var(--cartexa-white);
+}
+.cartexa-btn--checkout:active { transform: translateY(0); }
+
+/* View Cart button */
+.cartexa-btn--view-cart {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	padding: 11px 20px;
+	background: var(--cartexa-white);
+	color: var(--cartexa-gray-700);
+	font-size: 13.5px;
+	font-weight: 600;
+	border-radius: var(--cartexa-radius-full);
+	text-decoration: none;
+	border: 1.5px solid var(--cartexa-gray-300);
+	transition: all var(--cartexa-dur) var(--cartexa-ease);
+	cursor: pointer;
+}
+.cartexa-btn--view-cart:hover { border-color: var(--cartexa-accent); color: var(--cartexa-accent); background: var(--cartexa-accent-light); }
+
+/* Continue Shopping */
+.cartexa-drawer__continue { text-align: center; }
+.cartexa-continue-shopping {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	border: none;
+	background: transparent;
+	font-size: 12.5px;
+	color: var(--cartexa-gray-500);
+	cursor: pointer;
+	padding: 4px 8px;
+	border-radius: var(--cartexa-radius);
+	transition: color .15s, background .15s;
+	font-family: var(--cartexa-font);
+}
+.cartexa-continue-shopping:hover { color: var(--cartexa-accent); background: var(--cartexa-accent-light); }
+
+/* ============================================================
+   9. LOADING STATES
+   ============================================================ */
+.cartexa-drawer__loading-overlay {
+	position: absolute;
+	inset: 0;
+	background: rgba(255,255,255,.75);
+	backdrop-filter: blur(2px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 10;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .2s;
+}
+.cartexa-drawer.is-loading .cartexa-drawer__loading-overlay { opacity: 1; pointer-events: auto; }
+
+.cartexa-spinner svg { animation: cartexa-spin .7s linear infinite; color: var(--cartexa-accent); }
+@keyframes cartexa-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Skeleton */
+.cartexa-skeleton { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.cartexa-skeleton__item { display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 14px 0; }
+.cartexa-skeleton__thumb { width: 76px; height: 76px; border-radius: var(--cartexa-radius); }
+.cartexa-skeleton__lines { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.cartexa-skeleton__line { height: 12px; border-radius: var(--cartexa-radius-full); }
+
+.cartexa-skeleton__thumb,
+.cartexa-skeleton__line {
+	background: linear-gradient(90deg, var(--cartexa-gray-100) 25%, var(--cartexa-gray-200) 50%, var(--cartexa-gray-100) 75%);
+	background-size: 200% 100%;
+	animation: cartexa-shimmer 1.4s ease infinite;
+}
+.cartexa-skeleton__line:nth-child(1) { width: 85%; }
+.cartexa-skeleton__line:nth-child(2) { width: 55%; animation-delay: .1s; }
+.cartexa-skeleton__line:nth-child(3) { width: 40%; animation-delay: .2s; }
+
+@keyframes cartexa-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.cartexa-cart-item.qty-updating .cartexa-qty-ctrl { opacity: .5; pointer-events: none; }
+
+/* ============================================================
+   10. CART ICON & BADGE
+   ============================================================ */
+.cartexa-cart-icon-wrap { display: inline-flex; align-items: center; position: relative; }
+
+.cartexa-cart-icon-trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	width: 44px;
+	height: 44px;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	color: currentColor;
+	transition: color .15s;
+	padding: 0;
+	border-radius: var(--cartexa-radius-full);
+}
+.cartexa-cart-icon-trigger:hover { color: var(--cartexa-accent); }
+.cartexa-cart-icon-trigger svg { display: block; }
+
+.cartexa-badge {
+	position: absolute;
+	top: -4px;
+	right: -6px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 5px;
+	background: var(--cartexa-accent);
+	color: var(--cartexa-white);
+	font-size: 10px;
+	font-weight: 700;
+	border-radius: var(--cartexa-radius-full);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-variant-numeric: tabular-nums;
+	border: 2px solid var(--cartexa-white);
+	transition: transform .2s var(--cartexa-ease), opacity .2s;
+	line-height: 1;
+	font-family: var(--cartexa-font);
+}
+.cartexa-badge--hidden { transform: scale(0); opacity: 0; }
+.cartexa-badge.cartexa-pop { animation: cartexa-badge-pop .3s var(--cartexa-ease); }
+@keyframes cartexa-badge-pop { 0% { transform: scale(1); } 50% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+.cartexa-cart-icon-label { font-size: 13px; font-weight: 600; color: currentColor; margin-left: 6px; white-space: nowrap; }
+
+/* ============================================================
+   11. RESPONSIVE
+   ============================================================ */
+@media (max-width: 480px) {
+	:root { --cartexa-drawer-width: 100vw; }
+	.cartexa-drawer { max-width: 100vw; }
+	.cartexa-cart-item { padding: 12px 16px; }
+	.cartexa-drawer__header,
+	.cartexa-drawer__footer { padding-left: 16px; padding-right: 16px; }
+}
+@media (min-width: 481px) and (max-width: 640px) {
+	:root { --cartexa-drawer-width: 380px; }
+}
+
+/* ============================================================
+   PHASE 3 ADDITIONS
+   ============================================================ */
+
+/* ── Cart Icon Widget in Widget Areas ── */
+.cartexa-cart-icon-widget {
+	display: inline-flex;
+	align-items: center;
+}
+
+.cartexa-cart-icon-widget .cartexa-cart-icon-wrap {
+	display: inline-flex;
+}
+
+/* ── Icon trigger ARIA expanded state ── */
+.cartexa-cart-icon-trigger[aria-expanded="true"] {
+	color: var(--cartexa-accent);
+}
+
+/* ── Icon trigger hover ring (accessible) ── */
+.cartexa-cart-icon-trigger:focus-visible {
+	outline: 2px solid var(--cartexa-accent);
+	outline-offset: 3px;
+	border-radius: var(--cartexa-radius-full);
+}
+
+/* ── Icon with label layout ── */
+.cartexa-cart-icon-trigger:has(.cartexa-cart-icon-label) {
+	width: auto;
+	gap: 6px;
+	padding: 0 12px;
+}
+
+/* ── Tax note in footer ── */
+.cartexa-drawer__tax-note {
+	font-size: 11px;
+	color: var(--cartexa-gray-400);
+	text-align: center;
+	margin-top: -4px;
+}
+
+/* ── Out of stock row flag ── */
+.cartexa-cart-item--oos {
+	opacity: .75;
+}
+
+.cartexa-cart-item--oos .cartexa-qty-ctrl {
+	pointer-events: none;
+	opacity: .45;
+}
+
+.cartexa-oos-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 10.5px;
+	font-weight: 600;
+	color: var(--cartexa-danger);
+	background: var(--cartexa-danger-light);
+	padding: 2px 7px;
+	border-radius: var(--cartexa-radius-full);
+	margin-top: 4px;
+}
+
+/* ── Item enter animation (when drawer opens with items) ── */
+@keyframes cartexa-item-in {
+	from { opacity: 0; transform: translateY(8px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+
+.cartexa-cart-item {
+	animation: cartexa-item-in .2s var(--cartexa-ease) both;
+}
+
+.cartexa-cart-item:nth-child(2) { animation-delay: .04s; }
+.cartexa-cart-item:nth-child(3) { animation-delay: .08s; }
+.cartexa-cart-item:nth-child(4) { animation-delay: .12s; }
+.cartexa-cart-item:nth-child(5) { animation-delay: .16s; }
+.cartexa-cart-item:nth-child(n+6) { animation-delay: .18s; }
+
+/* Disable stagger animation on qty update re-renders */
+.cartexa-drawer--no-anim .cartexa-cart-item {
+	animation: none;
+}
+
+/* ── Free Shipping Bar slot (Pro hook target) ── */
+.cartexa-shipping-bar-slot {
+	padding: 0 20px;
+	border-bottom: 1px solid var(--cartexa-gray-200);
+}
+
+/* ── Promo strip slot (Pro hook target) ── */
+.cartexa-promo-strip-slot {
+	background: linear-gradient(135deg, var(--cartexa-accent) 0%, #a78bfa 100%);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+	padding: 8px 16px;
+	letter-spacing: 0.02em;
+	display: none; /* Hidden in free; Pro enables via JS */
+}
+
+
+/* ============================================================
+   PHASE 4 — DYNAMIC THEMING VIA CSS CUSTOM PROPERTIES
+   Values injected by Assets::output_css_vars() in <head>.
+   These rules consume the PHP-generated vars.
+   ============================================================ */
+
+/*
+ * --cartexa-accent       → injected from accent_color setting
+ * --cartexa-accent-dark  → auto-darkened by PHP (darken_hex)
+ * --cartexa-drawer-width → injected from drawer_width setting
+ * --cartexa-icon-size    → injected from cart_icon_size setting
+ *
+ * All tokens already defined in :root block above.
+ * The inline <style id="cartexa-css-vars"> in <head> overrides them
+ * per-install so every store gets their own branded colors.
+ */
+
+/* ── Accent color consumers ──────────────────────────────────── */
+
+/* Badge */
+.cartexa-badge {
+	background: var(--cartexa-accent);
+}
+
+/* Checkout button */
+.cartexa-btn--checkout {
+	background: linear-gradient(
+		135deg,
+		var(--cartexa-accent) 0%,
+		color-mix(in srgb, var(--cartexa-accent) 70%, #a78bfa) 100%
+	);
+}
+
+.cartexa-btn--checkout:hover {
+	background: linear-gradient(
+		135deg,
+		var(--cartexa-accent-dark) 0%,
+		var(--cartexa-accent) 100%
+	);
+}
+
+/* Drawer count pill */
+.cartexa-drawer__count {
+	background: color-mix(in srgb, var(--cartexa-accent) 12%, transparent);
+	color: var(--cartexa-accent);
+}
+
+/* Qty stepper focus */
+.cartexa-qty-ctrl:focus-within {
+	border-color: var(--cartexa-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--cartexa-accent) 15%, transparent);
+}
+
+/* Qty +/− hover */
+.cartexa-qty-btn:hover:not(:disabled) {
+	color: var(--cartexa-accent);
+}
+
+/* View cart hover */
+.cartexa-btn--view-cart:hover {
+	border-color: var(--cartexa-accent);
+	color: var(--cartexa-accent);
+	background: color-mix(in srgb, var(--cartexa-accent) 8%, white);
+}
+
+/* Continue shopping hover */
+.cartexa-continue-shopping:hover {
+	color: var(--cartexa-accent);
+	background: color-mix(in srgb, var(--cartexa-accent) 8%, white);
+}
+
+/* Product name hover */
+.cartexa-cart-item__name:hover {
+	color: var(--cartexa-accent);
+}
+
+/* Empty cart CTA */
+.cartexa-empty__cta {
+	background: var(--cartexa-accent);
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--cartexa-accent) 35%, transparent);
+}
+
+.cartexa-empty__cta:hover {
+	background: var(--cartexa-accent-dark);
+	box-shadow: 0 4px 14px color-mix(in srgb, var(--cartexa-accent) 45%, transparent);
+}
+
+/* Empty cart icon circle */
+.cartexa-empty__icon {
+	background: color-mix(in srgb, var(--cartexa-accent) 10%, white);
+	color: var(--cartexa-accent);
+}
+
+/* Loading spinner */
+.cartexa-spinner svg {
+	color: var(--cartexa-accent);
+}
+
+/* Cart icon close focus */
+.cartexa-drawer__close:focus-visible {
+	outline-color: var(--cartexa-accent);
+}
+
+/* Cart icon trigger hover */
+.cartexa-cart-icon-trigger:hover {
+	color: var(--cartexa-accent);
+}
+
+/* ── Fallback for browsers without color-mix() support ──────── */
+/* color-mix() is supported in Chrome 111+, FF 113+, Safari 16.2+.
+   For older browsers, the original :root values (#7c3aed defaults)
+   will already be set, so these rules simply won't apply and
+   the defaults remain — graceful degradation. */
+
+/* ── Icon size — consumed from PHP-injected var ─────────────── */
+.cartexa-cart-icon-trigger svg {
+	width:  var(--cartexa-icon-size, 22px);
+	height: var(--cartexa-icon-size, 22px);
+}
+
+/* ── Drawer width — already consumed via --cartexa-drawer-width ─ */
+/* Defined in :root → --cartexa-drawer-width: 420px (default).
+   PHP overrides this in <head> per saved setting.
+   The .cartexa-drawer rule already references it. */
+
+/* ============================================================
+   FEATURE: Sale Price + Savings in Drawer
+   ============================================================ */
+.cartexa-cart-item__price-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.cartexa-cart-item__line-price--sale {
+	font-weight: 700;
+	color: var(--cartexa-accent, #7c3aed);
+}
+
+.cartexa-cart-item__line-price--regular {
+	font-size: 12px;
+	color: var(--cartexa-muted, #94a3b8);
+	text-decoration: line-through;
+}
+
+.cartexa-cart-item__savings-badge {
+	font-size: 10.5px;
+	font-weight: 700;
+	color: #15803d;
+	background: #dcfce7;
+	padding: 1px 7px;
+	border-radius: 20px;
+	white-space: nowrap;
+}
+
+/* ============================================================
+   FEATURE: WooCommerce Notices in Drawer
+   ============================================================ */
+.cartexa-drawer__notices {
+	padding: 0 16px 8px;
+}
+
+.cartexa-notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	font-size: 13px;
+	line-height: 1.5;
+	padding: 10px 12px;
+	border-radius: 8px;
+	margin-bottom: 6px;
+}
+
+.cartexa-notice:last-child { margin-bottom: 0; }
+
+.cartexa-notice--error {
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	color: #991b1b;
+}
+
+.cartexa-notice--success {
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	color: #15803d;
+}
+
+.cartexa-notice--notice,
+.cartexa-notice--info {
+	background: #eff6ff;
+	border: 1px solid #bfdbfe;
+	color: #1e40af;
+}
+
+/* ============================================================
+   FEATURE: Cart Total with Discount
+   ============================================================ */
+.cartexa-drawer__discount,
+.cartexa-drawer__total {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 6px 0;
+	font-size: 13.5px;
+}
+
+.cartexa-drawer__discount {
+	border-top: 1px solid var(--cartexa-border, #e2e8f0);
+	margin-top: 6px;
+	padding-top: 8px;
+}
+
+.cartexa-drawer__discount-label,
+.cartexa-drawer__total-label {
+	color: var(--cartexa-muted, #94a3b8);
+	font-weight: 500;
+}
+
+.cartexa-drawer__discount-value {
+	color: #15803d;
+	font-weight: 700;
+}
+
+.cartexa-drawer__total {
+	border-top: 1px solid var(--cartexa-border, #e2e8f0);
+	margin-top: 4px;
+	padding-top: 8px;
+}
+
+.cartexa-drawer__total-label {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--cartexa-text, #0f172a);
+}
+
+.cartexa-drawer__total-value {
+	font-size: 16px;
+	font-weight: 800;
+	color: var(--cartexa-text, #0f172a);
+}

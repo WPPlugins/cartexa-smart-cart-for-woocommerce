@@ -1,0 +1,387 @@
+/**
+ * Cartexa – Cart Suite for WooCommerce
+ * Module Styles — MVP v1.0
+ *
+ * Covers all 11 new feature modules:
+ * - Floating Cart Button
+ * - Sticky Cart Bar
+ * - Popup Cart
+ * - Free Shipping Progress Bar
+ * - Coupon Box
+ * - Cross-Sell Products
+ * - Frequently Bought Together
+ * - Trust Badges
+ * - Stock Scarcity Messages
+ * - Sticky Checkout Button
+ *
+ * Uses the same CSS custom properties as cartexa.css:
+ * --cartexa-accent, --cartexa-radius-*, --cartexa-gray-*, etc.
+ *
+ * @package Cartexa
+ * @since   1.0.0
+ */
+
+/* ============================================================
+   2. FLOATING CART BUTTON (FAB)
+   ============================================================ */
+.cartexa-fab {
+	position: fixed;
+	z-index: 9990;
+	bottom: var(--cartexa-fab-bottom, 24px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+}
+
+.cartexa-fab--bottom-right {
+	right: var(--cartexa-fab-right, 24px);
+}
+
+.cartexa-fab--bottom-left {
+	left: var(--cartexa-fab-left, 24px);
+}
+
+.cartexa-fab__btn {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: var(--cartexa-accent, #7c3aed);
+	color: #fff;
+	border: none;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	box-shadow: 0 4px 16px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.12);
+	transition: transform .18s cubic-bezier(.34,1.56,.64,1),
+	            box-shadow .18s ease,
+	            background .15s ease;
+	animation: cartexa-fab-in .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+@keyframes cartexa-fab-in {
+	from { transform: scale(0) translateY(20px); opacity: 0; }
+	to   { transform: scale(1) translateY(0);    opacity: 1; }
+}
+
+.cartexa-fab__btn:hover {
+	background: var(--cartexa-accent-dark, #6d28d9);
+	transform: scale(1.08);
+	box-shadow: 0 6px 20px rgba(0,0,0,.22);
+}
+
+.cartexa-fab__btn:focus-visible {
+	outline: 3px solid var(--cartexa-accent, #7c3aed);
+	outline-offset: 3px;
+}
+
+.cartexa-fab__btn:active { transform: scale(.96); }
+
+.cartexa-fab__btn .cartexa-badge {
+	top: -5px;
+	right: -5px;
+}
+
+.cartexa-fab__label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--cartexa-gray-700, #374151);
+	background: #fff;
+	padding: 3px 8px;
+	border-radius: var(--cartexa-radius-full, 999px);
+	box-shadow: 0 2px 6px rgba(0,0,0,.10);
+	white-space: nowrap;
+}
+
+/* ============================================================
+   6. FREE SHIPPING PROGRESS BAR
+   ============================================================ */
+.cartexa-shipping-bar {
+	padding: 12px 20px 14px;
+	border-bottom: 1px solid var(--cartexa-gray-200, #e5e7eb);
+	background: var(--cartexa-gray-50, #f9fafb);
+}
+
+.cartexa-shipping-bar__msg {
+	font-size: 12.5px;
+	color: var(--cartexa-gray-700, #374151);
+	margin: 0 0 8px !important;
+	line-height: 1.5;
+}
+
+.cartexa-shipping-bar__msg strong { font-weight: 700; }
+
+.cartexa-shipping-bar--reached .cartexa-shipping-bar__msg {
+	color: #059669;
+}
+
+.cartexa-shipping-bar__track {
+	height: 6px;
+	background: var(--cartexa-gray-200, #e5e7eb);
+	border-radius: var(--cartexa-radius-full, 999px);
+	overflow: hidden;
+}
+
+.cartexa-shipping-bar__fill {
+	height: 100%;
+	border-radius: var(--cartexa-radius-full, 999px);
+	transition: width .5s cubic-bezier(.4,0,.2,1);
+	min-width: 4px;
+}
+
+/* ============================================================
+   10. TRUST BADGES
+   ============================================================ */
+.cartexa-trust-badges {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	padding: 12px 20px;
+	border-top: 1px solid var(--cartexa-gray-100, #f3f4f6);
+}
+
+.cartexa-trust-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--cartexa-gray-500, #6b7280);
+}
+
+.cartexa-trust-badge__icon {
+	color: var(--cartexa-accent, #7c3aed);
+	display: flex;
+	flex-shrink: 0;
+}
+
+/* ============================================================
+   11. STOCK SCARCITY MESSAGES
+   ============================================================ */
+.cartexa-scarcity-msg {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 11.5px;
+	font-weight: 600;
+	margin: 5px 0 0 !important;
+	line-height: 1.4;
+}
+
+/* ============================================================
+   FEATURE: UNDO REMOVE TOAST
+   ============================================================ */
+.cartexa-undo-toast {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	transform: translateX(-50%) translateY(80px);
+	z-index: 999999;
+	background: #18181b;
+	color: #fff;
+	font-family: var(--cartexa-font, sans-serif);
+	font-size: 13.5px;
+	font-weight: 500;
+	padding: 12px 16px;
+	border-radius: 10px;
+	box-shadow: 0 8px 24px rgba(0,0,0,.22);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	white-space: nowrap;
+	opacity: 0;
+	transition: transform .28s cubic-bezier(.34,1.26,.64,1), opacity .22s ease;
+	pointer-events: none;
+	min-width: 240px;
+	max-width: calc(100vw - 40px);
+}
+
+.cartexa-undo-toast.is-visible {
+	transform: translateX(-50%) translateY(0);
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.cartexa-undo-toast__msg { flex: 1; }
+
+.cartexa-undo-toast__progress {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	height: 3px;
+	background: var(--cartexa-accent, #7c3aed);
+	border-radius: 0 0 10px 10px;
+	transition: width linear;
+}
+
+.cartexa-undo-toast__btn {
+	background: var(--cartexa-accent, #7c3aed);
+	color: #fff;
+	border: none;
+	border-radius: 6px;
+	padding: 5px 12px;
+	font-size: 12.5px;
+	font-weight: 700;
+	cursor: pointer;
+	font-family: var(--cartexa-font, sans-serif);
+	transition: background .15s, transform .12s;
+	flex-shrink: 0;
+}
+
+.cartexa-undo-toast__btn:hover { background: #6d28d9; transform: scale(1.04); }
+
+/* ============================================================
+   FEATURE: TOAST / SNACKBAR NOTIFICATION
+   ============================================================ */
+.cartexa-snackbar {
+	position: fixed;
+	z-index: 999998;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	pointer-events: none;
+	max-width: 320px;
+}
+
+.cartexa-snackbar--top-right    { top: 24px; right: 24px; align-items: flex-end; }
+.cartexa-snackbar--top-left     { top: 24px; left: 24px;  align-items: flex-start; }
+.cartexa-snackbar--bottom-right { bottom: 24px; right: 24px; align-items: flex-end; flex-direction: column-reverse; }
+.cartexa-snackbar--bottom-left  { bottom: 24px; left: 24px;  align-items: flex-start; flex-direction: column-reverse; }
+
+.cartexa-snack {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: #18181b;
+	color: #fff;
+	font-family: var(--cartexa-font, sans-serif);
+	font-size: 13px;
+	font-weight: 500;
+	padding: 11px 14px;
+	border-radius: 10px;
+	box-shadow: 0 6px 20px rgba(0,0,0,.18);
+	width: 100%;
+	pointer-events: auto;
+	transform: translateX(110%);
+	opacity: 0;
+	transition: transform .28s cubic-bezier(.34,1.26,.64,1), opacity .2s ease;
+	position: relative;
+	overflow: hidden;
+}
+
+.cartexa-snackbar--top-left .cartexa-snack,
+.cartexa-snackbar--bottom-left .cartexa-snack {
+	transform: translateX(-110%);
+}
+
+.cartexa-snack.is-visible { transform: translateX(0); opacity: 1; }
+
+.cartexa-snack__thumb {
+	width: 36px; height: 36px;
+	border-radius: 6px;
+	overflow: hidden;
+	flex-shrink: 0;
+	border: 1px solid rgba(255,255,255,.1);
+}
+
+.cartexa-snack__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.cartexa-snack__body { flex: 1; min-width: 0; }
+
+.cartexa-snack__label {
+	font-size: 11px;
+	color: rgba(255,255,255,.5);
+	display: block;
+	margin-bottom: 2px;
+}
+
+.cartexa-snack__name {
+	font-size: 13px;
+	font-weight: 600;
+	color: #fff;
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cartexa-snack__view {
+	font-size: 11.5px;
+	color: #a78bfa;
+	text-decoration: none;
+	display: block;
+	margin-top: 2px;
+	transition: color .12s;
+}
+
+.cartexa-snack__view:hover { color: #c4b5fd; }
+
+.cartexa-snack__check {
+	width: 22px; height: 22px;
+	background: #10b981;
+	border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	flex-shrink: 0;
+}
+
+.cartexa-snack__close {
+	background: transparent;
+	border: none;
+	color: rgba(255,255,255,.35);
+	cursor: pointer;
+	padding: 0; font-size: 16px; line-height: 1;
+	flex-shrink: 0;
+	transition: color .12s;
+}
+
+.cartexa-snack__close:hover { color: #fff; }
+
+.cartexa-snack__bar {
+	position: absolute;
+	bottom: 0; left: 0;
+	height: 2px;
+	background: var(--cartexa-accent, #7c3aed);
+	border-radius: 0;
+	transition: width linear;
+}
+
+/* ============================================================
+   FEATURE: NAV MENU CART ICON
+   ============================================================ */
+.cartexa-nav-menu-item {
+	display: inline-flex !important;
+	align-items: center;
+}
+
+.cartexa-nav-icon {
+	display: inline-flex !important;
+	align-items: center;
+	position: relative;
+	cursor: pointer;
+	color: inherit;
+	text-decoration: none;
+	padding: 4px;
+	line-height: 0;
+}
+
+.cartexa-nav-icon .cartexa-badge {
+	top: -4px;
+	right: -6px;
+	min-width: 16px;
+	height: 16px;
+	font-size: 9px;
+	padding: 0 3px;
+	border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+	.cartexa-snackbar { max-width: calc(100vw - 24px); }
+	.cartexa-snackbar--top-right    { right: 12px; top: 12px; }
+	.cartexa-snackbar--top-left     { left: 12px;  top: 12px; }
+	.cartexa-snackbar--bottom-right { right: 12px; bottom: 72px; }
+	.cartexa-snackbar--bottom-left  { left: 12px;  bottom: 72px; }
+}

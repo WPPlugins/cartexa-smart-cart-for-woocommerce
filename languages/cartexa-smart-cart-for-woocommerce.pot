@@ -1,0 +1,649 @@
+# Copyright (C) 2024 Cartexa
+# This file is distributed under the same license as the Cartexa – Cart Suite for WooCommerce plugin.
+# Cartexa <hello@cartexa.io>, 2024.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartexa – Smart Cart for WooCommerce 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cartexa-smart-cart\n"
+"Last-Translator: Cartexa <hello@cartexa.io>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2024-01-01T00:00:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.8.0\n"
+"X-Domain: cartexa-smart-cart-for-woocommerce\n"
+
+#. Plugin Name
+msgid "Cartexa – Smart Cart for WooCommerce"
+msgstr ""
+
+#. Plugin URI
+msgid "https://cartexa.io/plugins/cart-suite"
+msgstr ""
+
+#. Description
+msgid "A modern, conversion-focused side drawer cart, Ajax mini cart, and live cart experience for WooCommerce — zero jQuery dependency."
+msgstr ""
+
+#. Author
+msgid "Cartexa"
+msgstr ""
+
+#. Author URI
+msgid "https://cartexa.io"
+msgstr ""
+
+#: cartexa-smart-cart.php
+msgid "Cartexa requires PHP %1$s or higher. Your server is running PHP %2$s."
+msgstr ""
+
+msgid "Cartexa requires WordPress %1$s or higher. You are running %2$s."
+msgstr ""
+
+msgid "Cartexa requires WooCommerce to be installed and active."
+msgstr ""
+
+msgid "Cartexa requires WooCommerce %1$s or higher. You are running %2$s."
+msgstr ""
+
+#: includes/class-cartexa-core.php
+msgid "Cloning is forbidden."
+msgstr ""
+
+msgid "Unserializing is forbidden."
+msgstr ""
+
+#: includes/class-cartexa-ajax.php
+msgid "Security check failed. Please refresh the page."
+msgstr ""
+
+msgid "Invalid cart item."
+msgstr ""
+
+msgid "Cart item not found."
+msgstr ""
+
+msgid "Could not update quantity. Please check stock availability."
+msgstr ""
+
+msgid "Invalid request."
+msgstr ""
+
+msgid "Could not remove item. Please try again."
+msgstr ""
+
+#: includes/class-cartexa-assets.php
+msgid "Removing…"
+msgstr ""
+
+msgid "Updating…"
+msgstr ""
+
+msgid "Your cart is empty."
+msgstr ""
+
+msgid "Continue Shopping"
+msgstr ""
+
+msgid "View Cart"
+msgstr ""
+
+msgid "Checkout"
+msgstr ""
+
+msgid "Subtotal"
+msgstr ""
+
+msgid "Connection error. Please try again."
+msgstr ""
+
+msgid "Something went wrong. Please refresh the page."
+msgstr ""
+
+#: frontend/templates/cart-drawer.php
+msgid "Shopping Cart"
+msgstr ""
+
+msgid "Your Cart"
+msgstr ""
+
+msgid "items"
+msgstr ""
+
+msgid "Close cart"
+msgstr ""
+
+msgid "Cart items"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php
+msgid "Cartexa Settings"
+msgstr ""
+
+msgid "Cartexa"
+msgstr ""
+
+msgid "You do not have permission to access this page."
+msgstr ""
+
+msgid "Drawer Cart"
+msgstr ""
+
+msgid "Display Options"
+msgstr ""
+
+msgid "Empty Cart State"
+msgstr ""
+
+msgid "Advanced"
+msgstr ""
+
+msgid "Enable Side Drawer"
+msgstr ""
+
+msgid "Show a slide-in cart panel instead of redirecting to the cart page."
+msgstr ""
+
+msgid "Drawer Position"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Open Drawer On"
+msgstr ""
+
+msgid "When should the drawer open automatically?"
+msgstr ""
+
+msgid "Add to Cart + Cart Icon Click"
+msgstr ""
+
+msgid "Add to Cart only"
+msgstr ""
+
+msgid "Cart Icon Click only"
+msgstr ""
+
+msgid "Open Animation"
+msgstr ""
+
+msgid "Slide"
+msgstr ""
+
+msgid "Fade"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Close on Overlay Click"
+msgstr ""
+
+msgid "Clicking the backdrop closes the drawer."
+msgstr ""
+
+msgid "Show Cart Subtotal"
+msgstr ""
+
+msgid "Show Checkout Button"
+msgstr ""
+
+msgid "Show View Cart Button"
+msgstr ""
+
+msgid "Show Item Count Badge"
+msgstr ""
+
+msgid "Show Continue Shopping Button"
+msgstr ""
+
+msgid "Empty Cart Message"
+msgstr ""
+
+msgid "Custom message when cart is empty. Leave blank for default."
+msgstr ""
+
+msgid "Button Label"
+msgstr ""
+
+msgid "CTA button label shown on empty cart."
+msgstr ""
+
+msgid "Button URL"
+msgstr ""
+
+msgid "Where the button links. Defaults to Shop page."
+msgstr ""
+
+msgid "Start Shopping"
+msgstr ""
+
+msgid "Load Assets on All Pages"
+msgstr ""
+
+msgid "Enable only if the cart icon appears on non-WooCommerce pages not detected automatically."
+msgstr ""
+
+msgid "Debug Mode"
+msgstr ""
+
+msgid "Logs AJAX responses to the browser console. Disable in production."
+msgstr ""
+
+msgid "Configure the side drawer cart that slides in when customers add items or click the cart icon."
+msgstr ""
+
+msgid "Customize the experience when a customer opens the drawer with no items."
+msgstr ""
+
+msgid "Cartexa – Cart Suite"
+msgstr ""
+
+msgid "Version %s"
+msgstr ""
+
+msgid "Upgrade to Pro"
+msgstr ""
+
+msgid "Save Settings"
+msgstr ""
+
+msgid "Supercharge Your Cart"
+msgstr ""
+
+msgid "Unlock powerful conversion features:"
+msgstr ""
+
+msgid "Free Shipping Progress Bar"
+msgstr ""
+
+msgid "Cart Cross-sell & Upsells"
+msgstr ""
+
+msgid "Sticky Add to Cart Bar"
+msgstr ""
+
+msgid "Coupon Code in Drawer"
+msgstr ""
+
+msgid "Cart Countdown Timer"
+msgstr ""
+
+msgid "5+ Premium Drawer Themes"
+msgstr ""
+
+msgid "Exit-Intent Popup"
+msgstr ""
+
+msgid "Analytics Dashboard"
+msgstr ""
+
+msgid "Upgrade to Pro →"
+msgstr ""
+
+msgid "PRO"
+msgstr ""
+
+msgid "Quick Links"
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
+msgid "Support Forum"
+msgstr ""
+
+msgid "Rate the Plugin"
+msgstr ""
+
+msgid "Cart Icon Shortcode"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Go Pro ⭐"
+msgstr ""
+
+#: includes/class-cartexa-shortcodes.php
+msgid "Cart"
+msgstr ""
+
+msgid "%d item in cart"
+msgid_plural "%d items in cart"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Shopping Bag"
+msgstr ""
+
+msgid "Shopping Basket"
+msgstr ""
+
+msgid "Shopping Trolley"
+msgstr ""
+
+msgid "Show text label next to icon"
+msgstr ""
+
+msgid "Label text:"
+msgstr ""
+
+msgid "Icon Style:"
+msgstr ""
+
+msgid "Title (optional):"
+msgstr ""
+
+#: includes/class-cartexa-widget.php
+msgid "Cartexa Cart Icon"
+msgstr ""
+
+msgid "Display the Cartexa cart icon with a live item count badge. Opens the slide-in cart drawer on click."
+msgstr ""
+
+#: frontend/templates/cart-item.php
+msgid "Quantity for %s"
+msgstr ""
+
+msgid "Decrease quantity"
+msgstr ""
+
+msgid "Increase quantity"
+msgstr ""
+
+msgid "Remove %s from cart"
+msgstr ""
+
+msgid "Out of Stock"
+msgstr ""
+
+#: frontend/templates/cart-empty.php
+msgid "Start Shopping"
+msgstr ""
+
+#: frontend/templates/cart-drawer.php
+msgid "item"
+msgid_plural "items"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Including tax"
+msgstr ""
+
+msgid "Excluding tax"
+msgstr ""
+
+#: includes/class-cartexa-ajax.php
+msgid "Quantity for %s"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php (Phase 4)
+msgid "General"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Cart Icon"
+msgstr ""
+
+msgid "Advanced"
+msgstr ""
+
+msgid "Settings sections"
+msgstr ""
+
+msgid "Drawer Settings"
+msgstr ""
+
+msgid "Configure how the side cart drawer behaves."
+msgstr ""
+
+msgid "Enable Drawer Cart"
+msgstr ""
+
+msgid "Replace the default WooCommerce cart redirect with a slide-in drawer."
+msgstr ""
+
+msgid "Right (recommended)"
+msgstr ""
+
+msgid "Slide (recommended)"
+msgstr ""
+
+msgid "Which side of the screen the drawer slides in from."
+msgstr ""
+
+msgid "Drawer Width"
+msgstr ""
+
+msgid "Width of the cart drawer in pixels. Default: 420px."
+msgstr ""
+
+msgid "Drawer Footer"
+msgstr ""
+
+msgid "Control what appears at the bottom of the cart drawer."
+msgstr ""
+
+msgid "Display the running cart total before checkout."
+msgstr ""
+
+msgid "Show Tax Note"
+msgstr ""
+
+msgid "Show \"Including/Excluding tax\" note under subtotal."
+msgstr ""
+
+msgid "Primary CTA button that takes the customer to checkout."
+msgstr ""
+
+msgid "Secondary button linking to the full cart page."
+msgstr ""
+
+msgid "Text link that closes the drawer."
+msgstr ""
+
+msgid "Animated badge showing item count on the cart icon."
+msgstr ""
+
+msgid "Button Labels"
+msgstr ""
+
+msgid "Customize the call-to-action button text. Leave blank to use defaults."
+msgstr ""
+
+msgid "Checkout Button Label"
+msgstr ""
+
+msgid "View Cart Button Label"
+msgstr ""
+
+msgid "Default: \"Checkout\""
+msgstr ""
+
+msgid "Default: \"View Cart\""
+msgstr ""
+
+msgid "What the customer sees when they open the drawer with no items."
+msgstr ""
+
+msgid "Leave blank for default message."
+msgstr ""
+
+msgid "Leave blank to use \"Start Shopping\"."
+msgstr ""
+
+msgid "Defaults to your Shop page if left blank."
+msgstr ""
+
+msgid "Performance"
+msgstr ""
+
+msgid "Developer Tools"
+msgstr ""
+
+msgid "System Information"
+msgstr ""
+
+msgid "Cartexa Version"
+msgstr ""
+
+msgid "WordPress Version"
+msgstr ""
+
+msgid "WooCommerce Version"
+msgstr ""
+
+msgid "PHP Version"
+msgstr ""
+
+msgid "Active Theme"
+msgstr ""
+
+msgid "HPOS Active"
+msgstr ""
+
+msgid "Template Override"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Live Preview"
+msgstr ""
+
+msgid "Real-time"
+msgstr ""
+
+msgid "Preview updates as you change settings. Save to apply on your store."
+msgstr ""
+
+msgid "Click the cart icon to toggle preview"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Cart Icon Style"
+msgstr ""
+
+msgid "Configure the cart icon used in your header and widget areas."
+msgstr ""
+
+msgid "Enable Cart Icon"
+msgstr ""
+
+msgid "Show the cart icon trigger. Required for [cartexa_cart_icon] shortcode and widget."
+msgstr ""
+
+msgid "Icon Style"
+msgstr ""
+
+msgid "Bag"
+msgstr ""
+
+msgid "Basket"
+msgstr ""
+
+msgid "Trolley"
+msgstr ""
+
+msgid "Icon Size"
+msgstr ""
+
+msgid "Size of the cart icon SVG in pixels."
+msgstr ""
+
+msgid "Accent Color"
+msgstr ""
+
+msgid "Used for badge, checkout button, and interactive elements."
+msgstr ""
+
+msgid "Hex color code"
+msgstr ""
+
+msgid "Reset to default"
+msgstr ""
+
+msgid "Color presets"
+msgstr ""
+
+msgid "Cartexa Violet"
+msgstr ""
+
+msgid "Add to Header"
+msgstr ""
+
+msgid "Shortcode — paste anywhere:"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Or use the Cartexa Cart Icon widget in Appearance → Widgets."
+msgstr ""
+
+msgid "Load Assets on All Pages"
+msgstr ""
+
+msgid "By default, Cartexa loads assets only on WooCommerce-related pages. Enable this if your cart icon appears on pages like blog posts or landing pages that Cartexa doesn't detect automatically."
+msgstr ""
+
+msgid "Logs all AJAX requests and responses to the browser console. Always disable in production."
+msgstr ""
+
+msgid "Cartexa – Cart Suite"
+msgstr ""
+
+msgid "Get Cartexa Pro →"
+msgstr ""
+
+msgid "Drive more revenue with powerful conversion features:"
+msgstr ""
+
+msgid "Cart Upsells & Cross-sells"
+msgstr ""
+
+msgid "Urgency Countdown Timer"
+msgstr ""
+
+msgid "5+ Premium Themes"
+msgstr ""
+
+msgid "Quick Links"
+msgstr ""
+
+msgid "Rate Cartexa ⭐"
+msgstr ""
+
+msgid "Save Settings"
+msgstr ""
+
+msgid "Settings saved!"
+msgstr ""
+
+#: includes/class-cartexa-assets.php (Phase 4)
+msgid "Including tax"
+msgstr ""
+
+msgid "Excluding tax"
+msgstr ""
