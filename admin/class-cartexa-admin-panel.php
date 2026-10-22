@@ -66,9 +66,11 @@ class Panel {
 			array(
 				'group' => __( 'Conversion', 'cartexa-smart-cart-for-woocommerce' ),
 				'items' => array(
-					'shipping-bar' => array( 'label' => __( 'Free Shipping Bar',          'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'shipping' ),
-					'trust'        => array( 'label' => __( 'Trust Badges',               'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'trust' ),
-					'scarcity'     => array( 'label' => __( 'Stock Scarcity',             'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'scarcity' ),
+					'shipping-bar'   => array( 'label' => __( 'Shipping Bar',   'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'shipping' ),
+					'coupon-box'     => array( 'label' => __( 'Coupon Box',     'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'coupon' ),
+					'save-for-later' => array( 'label' => __( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'save' ),
+					'trust'          => array( 'label' => __( 'Trust Badges',   'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'trust' ),
+					'scarcity'       => array( 'label' => __( 'Stock Scarcity', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'scarcity' ),
 				),
 			),
 			array(
@@ -273,6 +275,8 @@ class Panel {
 			'side-cart'       => $this->section_side_cart(),
 			'floating'        => $this->section_floating_cart(),
 			'shipping-bar'    => $this->section_shipping_bar(),
+			'coupon-box'      => $this->section_coupon_box(),
+			'save-for-later'  => $this->section_save_for_later(),
 			'trust'           => $this->section_trust_badges(),
 			'scarcity'        => $this->section_scarcity(),
 			'display'         => $this->section_display(),
@@ -290,8 +294,10 @@ class Panel {
 		$titles = array(
 			'side-cart'       => __( 'Side Cart',                  'cartexa-smart-cart-for-woocommerce' ),
 			'floating'        => __( 'Floating Cart',              'cartexa-smart-cart-for-woocommerce' ),
-			'shipping-bar'    => __( 'Free Shipping Bar',          'cartexa-smart-cart-for-woocommerce' ),
-			'trust'           => __( 'Trust Badges',               'cartexa-smart-cart-for-woocommerce' ),
+			'shipping-bar'    => __( 'Free Shipping Bar',  'cartexa-smart-cart-for-woocommerce' ),
+			'coupon-box'      => __( 'Coupon Box',         'cartexa-smart-cart-for-woocommerce' ),
+			'save-for-later'  => __( 'Save for Later',     'cartexa-smart-cart-for-woocommerce' ),
+			'trust'           => __( 'Trust Badges',       'cartexa-smart-cart-for-woocommerce' ),
 			'scarcity'        => __( 'Stock Scarcity Messages',    'cartexa-smart-cart-for-woocommerce' ),
 			'display'         => __( 'Display Settings',           'cartexa-smart-cart-for-woocommerce' ),
 			'icon-tab'        => __( 'Cart Icon',                  'cartexa-smart-cart-for-woocommerce' ),
@@ -309,6 +315,8 @@ class Panel {
 			'side-cart'       => __( 'Configure the slide-in AJAX cart drawer.', 'cartexa-smart-cart-for-woocommerce' ),
 			'floating'        => __( 'A persistent floating button that opens the cart.', 'cartexa-smart-cart-for-woocommerce' ),
 			'shipping-bar'    => __( 'Show progress toward free shipping inside the drawer.', 'cartexa-smart-cart-for-woocommerce' ),
+			'coupon-box'      => __( 'Let customers apply coupon codes inside the drawer.', 'cartexa-smart-cart-for-woocommerce' ),
+			'save-for-later'  => __( 'Allow shoppers to save items and restore them anytime.', 'cartexa-smart-cart-for-woocommerce' ),
 			'trust'           => __( 'Reassurance badges to reduce checkout hesitation.', 'cartexa-smart-cart-for-woocommerce' ),
 			'scarcity'        => __( 'Show low-stock warnings to create urgency.', 'cartexa-smart-cart-for-woocommerce' ),
 			'display'         => __( 'Control what shows inside the cart drawer footer.', 'cartexa-smart-cart-for-woocommerce' ),
@@ -407,6 +415,44 @@ class Panel {
 				$this->row_text(   'shipping_bar_msg_progress', __( 'Message before threshold', 'cartexa-smart-cart-for-woocommerce' ), __( 'Spend {amount} more for free shipping!', 'cartexa-smart-cart-for-woocommerce' ) );
 				$this->row_text(   'shipping_bar_msg_reached',  __( 'Message after threshold',  'cartexa-smart-cart-for-woocommerce' ), __( '🎉 You\'ve unlocked free shipping!',    'cartexa-smart-cart-for-woocommerce' ) );
 				$this->row_color(  'shipping_bar_color',        __( 'Bar fill color',            'cartexa-smart-cart-for-woocommerce' ), '#10b981' );
+				?>
+			</div>
+		</div>
+		<?php
+	}
+
+	// ─── Section: Coupon Box (v1.0.1) ──────────────────────────────────
+
+	private function section_coupon_box(): void {
+		?>
+		<div class="cartly-section">
+			<div class="cartly-card">
+				<div class="cartly-card__head">
+					<h2><?php esc_html_e( 'Coupon Box', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<?php
+				$this->row_toggle( 'enable_coupon_box',      __( 'Enable coupon box',  'cartexa-smart-cart-for-woocommerce' ) );
+				$this->row_text(   'coupon_box_placeholder', __( 'Input placeholder',  'cartexa-smart-cart-for-woocommerce' ), __( 'Coupon code', 'cartexa-smart-cart-for-woocommerce' ) );
+				$this->row_text(   'coupon_box_btn_text',    __( 'Button label',       'cartexa-smart-cart-for-woocommerce' ), __( 'Apply',       'cartexa-smart-cart-for-woocommerce' ) );
+				?>
+			</div>
+		</div>
+		<?php
+	}
+
+	// ─── Section: Save for Later (v1.0.1) ───────────────────────────────
+
+	private function section_save_for_later(): void {
+		?>
+		<div class="cartly-section">
+			<div class="cartly-card">
+				<div class="cartly-card__head">
+					<h2><?php esc_html_e( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<?php
+				$this->row_toggle( 'enable_save_for_later',   __( 'Enable Save for Later',    'cartexa-smart-cart-for-woocommerce' ) );
+				$this->row_text(   'save_for_later_btn_text', __( '"Save" button label',       'cartexa-smart-cart-for-woocommerce' ), __( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ) );
+				$this->row_text(   'restore_btn_text',        __( '"Move to Cart" label',      'cartexa-smart-cart-for-woocommerce' ), __( 'Move to Cart',   'cartexa-smart-cart-for-woocommerce' ) );
 				?>
 			</div>
 		</div>
@@ -838,7 +884,7 @@ class Panel {
 		<?php
 	}
 
-		// ─── Section: Export / Import ───────────────────────────────
+	// ─── Section: Export / Import ─────────────────────────────────
 
 	private function section_export_import(): void {
 		$nonce = wp_create_nonce( 'cartexa_export_import' );
@@ -906,7 +952,6 @@ class Panel {
 				</div>
 			</div>
 		</div>
-
 		<?php
 		// Export/Import JS logic is loaded via cartexa-admin.js
 		// (enqueued in Assets::enqueue_admin) using cartexaToolsConfig
@@ -968,17 +1013,19 @@ class Panel {
 		wp_send_json_success( __( 'Settings imported.', 'cartexa-smart-cart-for-woocommerce' ) );
 	}
 
-		private function get_nav_icon( string $name ): string {
+	private function get_nav_icon( string $name ): string {
 		$icons = array(
 			'cart'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'floating' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'bar'      => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="14" width="20" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M6 14V8a6 6 0 0112 0v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+			'coupon'   => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="7" y1="7" x2="7.01" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+			'save'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'shipping' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="1" y="3" width="15" height="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="18.5" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>',
 			'trust'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 			'scarcity' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 			'display'  => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M9 21V9" stroke="currentColor" stroke-width="1.8"/></svg>',
 			'icon'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>',
-		'nav'      => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+			'nav'      => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'toast'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 			'undo'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polyline points="1 4 1 10 7 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 			'export'   => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',

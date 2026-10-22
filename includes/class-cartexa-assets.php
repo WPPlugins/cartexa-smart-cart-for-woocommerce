@@ -79,10 +79,12 @@ class Assets {
 			return false;
 		}
 
+		// Global load setting — user opted in to load everywhere.
 		if ( Settings::fetch_bool( 'load_assets_globally' ) ) {
 			return true;
 		}
 
+		// Standard WooCommerce pages — always load here.
 		if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) {
 			return true;
 		}
@@ -91,11 +93,27 @@ class Assets {
 			return true;
 		}
 
+		// FIX (Bug 3): Modules that render HTML on every page type also need
+		// their CSS/JS. Without this check, a Nav Menu Cart icon or FAB on a
+		// blog post or static page would render unstyled markup with dead JS.
+		//
+		// Force-load whenever any of these "always-on" modules is active:
+		//   • Floating Cart (FAB) — rendered via wp_footer on all pages.
+		//   • Nav Menu Cart Icon — injected into menus on all pages.
+		//   • Mini Cart shortcode / widget — can appear on any page.
+		if (
+			Settings::fetch_bool( 'enable_floating_cart' ) ||
+			Settings::fetch_bool( 'enable_nav_menu' ) ||
+			Settings::fetch_bool( 'enable_mini_cart' )
+		) {
+			return true;
+		}
+
 		/**
 		 * Filter to force-load Cartexa assets on any additional page type.
 		 *
 		 * @since 1.0.0
-		 * @param bool $should_load Default false.
+		 * @param bool $should_load Default false for pages not matching above.
 		 */
 		return (bool) apply_filters( 'cartexa_load_assets', false );
 	}
@@ -209,8 +227,9 @@ class Assets {
 	 */
 	private function any_module_active(): bool {
 		$module_keys = array(
-			'enable_floating_cart', 'enable_shipping_bar',
-			'enable_trust_badges',  'enable_scarcity',
+			'enable_floating_cart',  'enable_shipping_bar',
+			'enable_trust_badges',   'enable_scarcity',
+			'enable_save_for_later', 'enable_coupon_box',
 		);
 		foreach ( $module_keys as $key ) {
 			if ( Settings::fetch_bool( $key ) ) {
@@ -351,6 +370,25 @@ class Assets {
 				'threshold' => $s->get_int( 'scarcity_threshold', 5 ),
 				'message'   => sanitize_text_field( $s->get_string( 'scarcity_message', '' ) ),
 				'color'     => sanitize_hex_color( $s->get_string( 'scarcity_color', '#ef4444' ) ) ?: '#ef4444',
+			),
+
+			// Save for Later (v1.0.1).
+			'saveForLater'     => array(
+				'enabled'     => $s->get_bool( 'enable_save_for_later' ),
+				'btnText'     => sanitize_text_field( $s->get_string( 'save_for_later_btn_text', '' ) )
+									?: __( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ),
+				'restoreText' => sanitize_text_field( $s->get_string( 'restore_btn_text', '' ) )
+									?: __( 'Move to Cart', 'cartexa-smart-cart-for-woocommerce' ),
+			),
+
+			// Coupon Box (v1.0.1).
+			'couponBox'        => array(
+				'enabled'      => $s->get_bool( 'enable_coupon_box' ) && wc_coupons_enabled(),
+				'placeholder'  => sanitize_text_field( $s->get_string( 'coupon_box_placeholder', '' ) )
+									?: __( 'Coupon code', 'cartexa-smart-cart-for-woocommerce' ),
+				'btnText'      => sanitize_text_field( $s->get_string( 'coupon_box_btn_text', '' ) )
+									?: __( 'Apply', 'cartexa-smart-cart-for-woocommerce' ),
+				'removeTitle'  => __( 'Remove coupon', 'cartexa-smart-cart-for-woocommerce' ),
 			),
 
 		);

@@ -156,6 +156,23 @@ $item_classes = (array) apply_filters( 'cartexa_cart_item_classes', $item_classe
 				<?php echo wp_kses_post( wc_price( $cart_item['line_total'] ) ); ?>
 			</span>
 
+			<?php
+			// Save for Later button — only when module is enabled.
+			if ( \Cartexa\Settings::fetch_bool( 'enable_save_for_later' ) ) :
+				$btn_text = \Cartexa\Settings::fetch( 'save_for_later_btn_text', '' )
+					?: __( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' );
+				?>
+				<button
+					type="button"
+					class="cartexa-save-for-later-btn"
+					data-cart-item-key="<?php echo esc_attr( $cart_item_key ); ?>"
+					aria-label="<?php esc_attr_e( 'Save this item for later', 'cartexa-smart-cart-for-woocommerce' ); ?>"
+				>
+					<?php echo esc_html( $btn_text ); ?>
+				</button>
+				<?php
+			endif;
+			?>
 		</div><!-- /.cartexa-cart-item__qty-row -->
 
 		<?php

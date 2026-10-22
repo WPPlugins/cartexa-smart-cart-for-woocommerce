@@ -2,7 +2,7 @@
 /**
  * Module Loader.
  *
- * Central registry that boots all 11 feature modules
+ * Central registry that boots all active feature modules
  * (Side Cart is handled by the core Frontend class).
  *
  * Each module is conditionally loaded — if a module is disabled
@@ -76,6 +76,9 @@ class Loader {
 
 		// 14. Toast / Snackbar Notification.
 		Toast::instance();
+
+		// v1.0.1: Save for Later.
+		\Cartexa\Module_Save_For_Later::instance()->hooks();
 
 		/**
 		 * Fires after all modules have been booted.

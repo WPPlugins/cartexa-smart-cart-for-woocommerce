@@ -594,17 +594,50 @@
 			if ( btn ) removeItem( btn.dataset.key );
 		} );
 
-		// ── WooCommerce: added_to_cart (classic jQuery event via body) ──
-		// WC core fires this on both classic themes AND Block themes.
-		on( document.body, 'added_to_cart', () => {
-			log( 'WC added_to_cart fired' );
+		// ── WooCommerce classic: added_to_cart / removed_from_cart ────
+		//
+		// FIX (Bug 2): WooCommerce fires these events via jQuery's
+		// trigger() on document.body (e.g. `$( document.body ).trigger(
+		// 'added_to_cart', [...] )`). jQuery triggers do NOT propagate to
+		// native addEventListener listeners — only to handlers registered
+		// with $.on() / $.bind(). So `on( document.body, 'added_to_cart' )`
+		// never fires on shop/archive pages where WC's own AJAX runs.
+		//
+		// Fix: when jQuery is present, register a jQuery handler that
+		// re-dispatches a native CustomEvent so our vanilla listener picks
+		// it up. The native listener below then handles both paths.
+		( function installJQueryBridge() {
+			if ( window.jQuery ) {
+				window.jQuery( document.body )
+					.on( 'added_to_cart',     function () {
+						document.body.dispatchEvent(
+							new CustomEvent( 'cartexa:added_to_cart', { bubbles: false } )
+						);
+					} )
+					.on( 'removed_from_cart', function () {
+						document.body.dispatchEvent(
+							new CustomEvent( 'cartexa:removed_from_cart', { bubbles: false } )
+						);
+					} );
+				log( 'jQuery bridge installed for WC classic cart events' );
+			} else {
+				// No jQuery (headless / block-only themes): also listen to the
+				// native DOM event that our own wireSingleProductForm dispatches.
+				on( document.body, 'added_to_cart', function () {
+					document.body.dispatchEvent(
+						new CustomEvent( 'cartexa:added_to_cart', { bubbles: false } )
+					);
+				} );
+			}
+		} )();
 
-			// Level 2: Don't auto-open drawer on Block cart/checkout pages.
+		// Unified native listener — handles both jQuery-bridge and block events.
+		on( document.body, 'cartexa:added_to_cart', function () {
+			log( 'WC added_to_cart (classic)' );
 			if ( cartexaIsBlockCartPage() || cartexaIsBlockCheckoutPage() ) {
 				refreshCart();
 				return;
 			}
-
 			const trigger = cfg.drawerTrigger || 'both';
 			if ( trigger === 'add_to_cart' || trigger === 'both' ) {
 				refreshCart().then( openDrawer );
@@ -613,10 +646,8 @@
 			}
 		} );
 
-		// ── WooCommerce: removed_from_cart ────────────────────────
-		on( document.body, 'removed_from_cart', () => {
-			log( 'WC removed_from_cart fired' );
-			// Always refresh — no drawer open on remove.
+		on( document.body, 'cartexa:removed_from_cart', function () {
+			log( 'WC removed_from_cart (classic)' );
 			refreshCart();
 		} );
 
@@ -677,6 +708,27 @@
 	 * - "Redirect to cart" setting (skip intercept if redirect is on).
 	 * - Products that require page refresh (e.g. subscriptions).
 	 */
+	/**
+	 * Wire the single-product add-to-cart form for AJAX interception.
+	 *
+	 * Fixes vs original:
+	 *  1. Uses `new FormData(form, submitter)` so the submit button's
+	 *     name="add-to-cart" value="ID" is included in the request.
+	 *     Without the submitter argument WooCommerce never receives the
+	 *     product ID and silently ignores the POST, yet returns HTTP 200.
+	 *
+	 *  2. Checks the HTML response for WooCommerce error notices instead
+	 *     of trusting res.ok alone — WC always returns 200 even on failure.
+	 *
+	 *  3. Does NOT bail early on `.disabled` at wire-time.
+	 *     Variable products toggle that class on variation change; bailing
+	 *     at init time means the listener is never attached, so the very
+	 *     first valid variation click is missed. Instead we check `.disabled`
+	 *     inside the submit handler, at the moment of submission.
+	 *
+	 *  4. Falls back gracefully for products that require a page reload
+	 *     (subscriptions, bundles) — if WC redirects, we follow it.
+	 */
 	function wireSingleProductForm() {
 		// If WC is set to redirect to cart page, don't intercept.
 		if ( cfg.redirectToCart ) return;
@@ -687,47 +739,86 @@
 		const form = qs( 'form.cart' );
 		if ( ! form ) return;
 
-		// Skip if already handled by WC Blocks or variation JS.
 		const addToCartBtn = qs( '.single_add_to_cart_button', form );
 		if ( ! addToCartBtn ) return;
 
-		// Variable products handle their own AJAX — only intercept simple.
-		if (
-			addToCartBtn.classList.contains( 'disabled' ) ||
-			document.body.classList.contains( 'woocommerce-variation-add-to-cart-disabled' )
-		) {
-			return;
-		}
-
 		on( form, 'submit', async function ( e ) {
-			// If button has 'disabled' class (variation not selected), let WC handle.
+			// At submit-time: if variation is not selected WC puts `.disabled`
+			// on the button — respect that and let WC handle the validation.
 			if ( addToCartBtn.classList.contains( 'disabled' ) ) return;
+
+			// Also respect WC's own variation-disabled body class.
+			if ( document.body.classList.contains( 'woocommerce-variation-add-to-cart-disabled' ) ) return;
 
 			e.preventDefault();
 
-			const data  = new FormData( form );
-			const btn   = addToCartBtn;
+			// FIX 1: Pass `e.submitter ?? addToCartBtn` as the second argument
+			// to FormData so the button's name/value pair (add-to-cart=ID) is
+			// included. Without this, WooCommerce never knows which product to add.
+			const submitter = e.submitter || addToCartBtn;
+			const data      = new FormData( form, submitter );
 
+			// Fallback for browsers that don't support FormData(form, submitter):
+			// manually append the button value if it's missing.
+			if ( ! data.has( 'add-to-cart' ) && submitter.name ) {
+				data.append( submitter.name, submitter.value );
+			}
+
+			const btn = addToCartBtn;
 			btn.classList.add( 'loading' );
 			btn.setAttribute( 'disabled', 'disabled' );
 
 			try {
-				const res = await fetch( window.location.href, {
-					method: 'POST',
-					body: data,
+				const res  = await fetch( window.location.href, {
+					method:  'POST',
+					body:    data,
 					headers: { 'X-Requested-With': 'XMLHttpRequest' },
 				} );
 
-				if ( res.ok ) {
-					// Trigger WC event so drawer opens.
-					document.body.dispatchEvent(
-						new CustomEvent( 'added_to_cart', { bubbles: true, detail: {} } )
-					);
-					log( 'Single product add-to-cart intercepted successfully' );
+				if ( ! res.ok ) {
+					// Network/server error — fall back to native submit.
+					log( 'Single product ATC: non-OK response, falling back', res.status );
+					form.submit();
+					return;
 				}
+
+				// FIX 2: WooCommerce ALWAYS returns HTTP 200 even when the add
+				// fails (e.g. out of stock). Parse the HTML and look for WC
+				// error notices before declaring success.
+				const html    = await res.text();
+				const parser  = new DOMParser();
+				const doc     = parser.parseFromString( html, 'text/html' );
+				const notices = doc.querySelectorAll(
+					'.woocommerce-error li, .woocommerce-notices-wrapper .woocommerce-error'
+				);
+
+				if ( notices.length ) {
+					// Surface the first error message to the user.
+					const msg = notices[ 0 ].textContent.trim();
+					log( 'Single product ATC: WC error —', msg );
+					// Re-render native notices in page (WC handles the rest on fallback).
+					form.submit();
+					return;
+				}
+
+				// WC sometimes redirects to /cart — detect via response URL.
+				if ( res.url && res.url !== window.location.href && res.url.indexOf( 'add-to-cart' ) === -1 ) {
+					// A redirect happened (e.g. subscription product) — follow it.
+					window.location.href = res.url;
+					return;
+				}
+
+				// Success — dispatch our internal event so drawer opens.
+				// We use 'cartexa:added_to_cart' (the same event the jQuery bridge
+				// re-emits) rather than the raw 'added_to_cart' so both paths go
+				// through the same unified handler above.
+				document.body.dispatchEvent(
+					new CustomEvent( 'cartexa:added_to_cart', { bubbles: false } )
+				);
+				log( 'Single product add-to-cart: success' );
+
 			} catch ( err ) {
-				log( 'Single product intercept error — falling back to native submit', err );
-				// Fall back to native form submit on error.
+				log( 'Single product ATC: network error, falling back', err );
 				form.submit();
 			} finally {
 				btn.classList.remove( 'loading' );
@@ -1310,4 +1401,205 @@
 	} );
 
 	log( 'Tab focus refresh: active (threshold ' + STALE_MS / 1000 + 's)' );
+} )();
+
+/* ============================================================
+ * v1.0.1 — Save for Later · Coupon Box
+ * ============================================================ */
+( function () {
+	'use strict';
+
+	const cfg     = window.cartexaConfig || {};
+	const ajaxUrl = cfg.ajaxUrl || '';
+	const nonce   = cfg.nonce   || '';
+
+	function qs( sel, ctx )  { return ( ctx || document ).querySelector( sel ); }
+	function qsa( sel, ctx ) { return Array.from( ( ctx || document ).querySelectorAll( sel ) ); }
+
+	async function wpAjax( action, data ) {
+		const body = new FormData();
+		body.append( 'action', action );
+		body.append( 'nonce',  nonce );
+		Object.keys( data ).forEach( k => body.append( k, data[ k ] ) );
+		const res = await fetch( ajaxUrl, { method: 'POST', body } );
+		return res.json();
+	}
+
+	// ── SAVE FOR LATER ────────────────────────────────────────
+	const sflCfg = ( cfg.saveForLater && cfg.saveForLater.enabled ) ? cfg.saveForLater : null;
+
+	function updateSavedSection( html ) {
+		const wrap = qs( '.cartexa-saved-items-wrap' );
+		if ( ! wrap ) return;
+		wrap.innerHTML = html || '';
+		bindSavedBtns( wrap );
+	}
+
+	function bindSavedBtns( ctx ) {
+		qsa( '.cartexa-saved-item__restore', ctx ).forEach( btn => {
+			btn.addEventListener( 'click', async function () {
+				const key = this.dataset.saveKey;
+				this.disabled = true;
+				try {
+					const r = await wpAjax( 'cartexa_restore_saved', { save_key: key } );
+					if ( r.success ) {
+						updateSavedSection( r.data.saved );
+						document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
+					}
+				} finally { this.disabled = false; }
+			} );
+		} );
+
+		qsa( '.cartexa-saved-item__remove', ctx ).forEach( btn => {
+			btn.addEventListener( 'click', async function () {
+				const key  = this.dataset.saveKey;
+				const item = this.closest( '.cartexa-saved-item' );
+				if ( item ) { item.style.opacity = '0.4'; item.style.pointerEvents = 'none'; }
+				try {
+					const r = await wpAjax( 'cartexa_remove_saved', { save_key: key } );
+					if ( r.success ) updateSavedSection( r.data.saved );
+				} finally {
+					if ( item ) { item.style.opacity = ''; item.style.pointerEvents = ''; }
+				}
+			} );
+		} );
+	}
+
+	if ( sflCfg ) {
+		// Delegate "Save for Later" clicks on live cart items.
+		document.addEventListener( 'click', async function ( e ) {
+			const btn = e.target.closest( '.cartexa-save-for-later-btn' );
+			if ( ! btn ) return;
+			const cartItemKey = btn.dataset.cartItemKey;
+			if ( ! cartItemKey ) return;
+			btn.disabled    = true;
+			btn.textContent = '\u2026';
+			try {
+				const r = await wpAjax( 'cartexa_save_for_later', { cart_item_key: cartItemKey } );
+				if ( r.success ) {
+					updateSavedSection( r.data.saved );
+					document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
+				}
+			} finally {
+				btn.disabled    = false;
+				btn.textContent = sflCfg.btnText || 'Save for Later';
+			}
+		} );
+
+		// Bind events on saved section already in DOM on load.
+		const initWrap = qs( '.cartexa-saved-items-wrap' );
+		if ( initWrap ) bindSavedBtns( initWrap );
+	}
+
+	// ── COUPON BOX ────────────────────────────────────────────
+	const couponCfg = ( cfg.couponBox && cfg.couponBox.enabled ) ? cfg.couponBox : null;
+
+	if ( couponCfg ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			const footer = qs( '.cartexa-drawer__footer' );
+			if ( ! footer || qs( '.cartexa-coupon-box' ) ) return;
+
+			const box = document.createElement( 'div' );
+			box.className = 'cartexa-coupon-box';
+			box.innerHTML =
+				'<button type="button" class="cartexa-coupon-box__toggle" aria-expanded="false">' +
+					'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3" stroke-linecap="round"/></svg>' +
+					'<span>' + ( couponCfg.placeholder || 'Coupon code' ) + '</span>' +
+					'<svg class="cartexa-coupon-box__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>' +
+				'</button>' +
+				'<div class="cartexa-coupon-box__body" hidden>' +
+					'<div class="cartexa-coupon-box__row">' +
+						'<input type="text" class="cartexa-coupon-box__input" placeholder="' + ( couponCfg.placeholder || 'Coupon code' ) + '" autocomplete="off" aria-label="' + ( couponCfg.placeholder || 'Coupon code' ) + '" />' +
+						'<button type="button" class="cartexa-coupon-box__apply">' + ( couponCfg.btnText || 'Apply' ) + '</button>' +
+					'</div>' +
+					'<div class="cartexa-coupon-box__msg" role="status" aria-live="polite"></div>' +
+					'<ul class="cartexa-coupon-box__tags"></ul>' +
+				'</div>';
+
+			footer.prepend( box );
+
+			const toggle   = qs( '.cartexa-coupon-box__toggle', box );
+			const body     = qs( '.cartexa-coupon-box__body',   box );
+			const input    = qs( '.cartexa-coupon-box__input',  box );
+			const applyBtn = qs( '.cartexa-coupon-box__apply',  box );
+			const msgEl    = qs( '.cartexa-coupon-box__msg',    box );
+			const tagsEl   = qs( '.cartexa-coupon-box__tags',   box );
+
+			toggle.addEventListener( 'click', function () {
+				const open = body.hidden;
+				body.hidden = ! open;
+				toggle.setAttribute( 'aria-expanded', String( open ) );
+				if ( open ) input.focus();
+			} );
+
+			applyBtn.addEventListener( 'click', applyCoupon );
+			input.addEventListener( 'keydown', function ( e ) {
+				if ( 'Enter' === e.key ) applyCoupon();
+			} );
+
+			async function applyCoupon() {
+				const code = input.value.trim();
+				if ( ! code ) return;
+				applyBtn.disabled = true;
+				msgEl.textContent = '\u2026';
+				msgEl.className   = 'cartexa-coupon-box__msg';
+				try {
+					const r = await wpAjax( 'cartexa_apply_coupon', { coupon_code: code } );
+					if ( r.success ) {
+						msgEl.className   = 'cartexa-coupon-box__msg cartexa-coupon-box__msg--ok';
+						msgEl.textContent = r.data.message;
+						input.value       = '';
+						renderTags( r.data.coupons || [] );
+						document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
+					} else {
+						msgEl.className   = 'cartexa-coupon-box__msg cartexa-coupon-box__msg--err';
+						msgEl.textContent = r.data.message;
+					}
+				} catch {
+					msgEl.className   = 'cartexa-coupon-box__msg cartexa-coupon-box__msg--err';
+					msgEl.textContent = 'Request failed.';
+				}
+				applyBtn.disabled = false;
+			}
+
+			function renderTags( coupons ) {
+				tagsEl.innerHTML = '';
+				coupons.forEach( function ( code ) {
+					const li = document.createElement( 'li' );
+					li.className = 'cartexa-coupon-tag';
+					li.innerHTML =
+						'<span class="cartexa-coupon-tag__code">' + code.toUpperCase() + '</span>' +
+						'<button type="button" class="cartexa-coupon-tag__remove" data-coupon="' + code + '" aria-label="' + ( couponCfg.removeTitle || 'Remove coupon' ) + '">\u00d7</button>';
+					tagsEl.appendChild( li );
+				} );
+
+				qsa( '.cartexa-coupon-tag__remove', tagsEl ).forEach( function ( btn ) {
+					btn.addEventListener( 'click', async function () {
+						const code = this.dataset.coupon;
+						this.disabled = true;
+						const r = await wpAjax( 'cartexa_remove_coupon', { coupon_code: code } );
+						if ( r.success ) {
+							msgEl.className   = 'cartexa-coupon-box__msg';
+							msgEl.textContent = r.data.message;
+							renderTags( r.data.coupons || [] );
+							document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
+						}
+					} );
+				} );
+			}
+		} );
+	}
+
+	// ── QTY DIRECT INPUT VALIDATION ───────────────────────────
+	// Clamp value on input so +/- buttons and direct typing stay in sync.
+	document.addEventListener( 'input', function ( e ) {
+		const input = e.target.closest( '.cartexa-qty-input' );
+		if ( ! input ) return;
+		const min = parseInt( input.getAttribute( 'min' ) || '1', 10 );
+		const max = parseInt( input.getAttribute( 'max' ) || '999', 10 );
+		let   val = parseInt( input.value, 10 );
+		if ( isNaN( val ) || val < min ) { input.value = min; }
+		if ( val > max )                 { input.value = max; }
+	} );
+
 } )();

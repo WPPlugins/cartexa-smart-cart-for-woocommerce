@@ -139,6 +139,24 @@ $is_empty     = ! $wc_cart || $wc_cart->is_empty();
 
 	<?php
 	/**
+	 * Save for Later section (v1.0.1).
+	 * Populated on load; swapped via AJAX on save/restore.
+	 */
+	if ( \Cartexa\Settings::fetch_bool( 'enable_save_for_later' ) ) :
+		?>
+		<div class="cartexa-saved-items-wrap">
+			<?php
+			if ( class_exists( '\\Cartexa\\Module_Save_For_Later' ) ) {
+				echo \Cartexa\Module_Save_For_Later::instance()->get_rendered_saved_list(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			}
+			?>
+		</div>
+		<?php
+	endif;
+	?>
+
+	<?php
+	/**
 	 * Hook: cartexa_drawer_before_footer
 	 * Pro: Cross-sell / upsell block renders here.
 	 * @since 1.0.0

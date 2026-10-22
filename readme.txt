@@ -1,22 +1,28 @@
 === Cartexa – Smart Cart for WooCommerce ===
 Contributors: webtendhq,devhasib
-Tags: woocommerce, cart, side cart, ajax cart, mini cart
+Tags: woocommerce cart, side cart, ajax cart, sliding cart, mini cart
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
 WC tested up to: 9.9
 
-Smart AJAX cart for WooCommerce — side cart drawer, floating cart, free shipping bar, trust badges, scarcity messages & more. Zero jQuery.
+AJAX side cart for WooCommerce with a sliding cart drawer, floating cart, free shipping bar, coupon box, and save for later. No jQuery.
 
 == Description ==
 
 **Cartexa – Smart Cart** replaces the default WooCommerce cart redirect with a smooth, instant AJAX experience that keeps shoppers on the page and moving toward checkout.
 
-8 independent modules. One lightweight plugin. Works with any theme — zero jQuery, zero page reloads.
+8 independent modules. One lightweight plugin. Works with any theme — No jQuery dependency, zero page reloads.
+
+🎥 **See Cartexa in Action:**
+
+https://youtu.be/5X_ZIH_6OtM?si=dFmSGuFozEJiP_FU
+
+📖 [View Documentation](https://webtend.net/docs/cartexa-doc.html) | 🌐 [WebTend](https://webtend.net/)
 
 = 🛒 Cart Modules =
 
@@ -51,7 +57,7 @@ When a customer clicks the remove button, Cartexa delays the actual deletion and
 
 = ⚡ Performance =
 
-* **Zero jQuery** — pure vanilla ES6 throughout
+* **No jQuery dependency** — pure vanilla ES6 throughout
 * **Module-level loading** — disabled modules register zero hooks and load zero assets
 * **Smart enqueue** — CSS/JS load only on WooCommerce pages by default
 * **Single AJAX call** — one request refreshes the entire cart state
@@ -116,6 +122,17 @@ Yes. Go to Cartexa → Export / Import in the admin panel to download a JSON bac
 
 == Changelog ==
 
+= 1.0.1 =
+* New: Save for Later — move cart items to a saved list and restore anytime
+* New: Coupon Box — apply and remove WooCommerce coupon codes inside the drawer (free)
+* Fix: Single product add-to-cart — `FormData(form, submitter)` now used so `add-to-cart=ID` is included in POST; WC error notices checked in response HTML (HTTP 200 alone is not sufficient)
+* Fix: Variable products — listener no longer wired at init based on `.disabled` class; drawer correctly intercepts first valid variation selection
+* Fix: Shop/archive pages — jQuery bridge installed so WooCommerce `$(body).trigger('added_to_cart')` reaches vanilla JS listeners; drawer opens on all page types
+* Fix: Blog/page assets — force-load when Floating Cart, Nav Menu, or Shortcode module is active, preventing unstyled markup
+* Fix: Server-side qty validation uses `get_max_purchase_quantity()` (respects sold-individually, backorders, third-party limits) and runs `woocommerce_update_cart_validation` filter before `set_quantity()`
+* Tweak: Plugin name and tags updated for better WP.org search visibility
+* Tweak: "Zero jQuery" corrected to "No jQuery dependency" — jQuery bridge used when present
+
 = 1.0.0 =
 * Initial release.
 * 8 conversion modules: Side Cart Drawer, Floating Cart (FAB), Nav Menu Cart Icon, Free Shipping Bar, Trust Badges, Stock Scarcity Messages, Toast Notifications, Undo Remove.
@@ -125,7 +142,7 @@ Yes. Go to Cartexa → Export / Import in the admin panel to download a JSON bac
 * Export / Import settings as JSON — backup and copy between sites.
 * Cart Refresh on Tab Focus — auto-syncs cart state when switching browser tabs.
 * WooCommerce Blocks support — Level 1 (Store API events) and Level 2 (Block page detection).
-* Zero jQuery — pure vanilla ES6 throughout.
+* No jQuery dependency — pure vanilla ES6 throughout.
 * HPOS and Cart/Checkout Blocks compatibility declared.
 * PSR-4 namespaced PHP under Cartexa\, 25+ hooks, theme template overrides.
 * Public JS API (window.Cartexa) and 8 custom DOM events.
@@ -133,6 +150,11 @@ Yes. Go to Cartexa → Export / Import in the admin panel to download a JSON bac
 * Left sidebar admin panel.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Adds Save for Later and free Coupon Box inside the drawer. Recommended update.
+
+
 
 = 1.0.0 =
 Initial release.

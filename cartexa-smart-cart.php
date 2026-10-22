@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       Cartexa – Smart Cart for WooCommerce
- * Plugin URI:        https://webtend.net/cartexa
- * Description:       Modern AJAX side cart for WooCommerce — slide-in drawer, floating cart button, free shipping bar, trust badges, scarcity messages & more. Zero jQuery. Lightweight & conversion-focused.
- * Version:           1.0.0
+ * Plugin URI:        https://wordpress.org/plugins/cartexa-smart-cart-for-woocommerce/
+ * Description:       Modern AJAX side cart for WooCommerce — slide-in drawer, floating cart button, free shipping bar, trust badges, scarcity messages & more. No jQuery dependency. Lightweight & conversion-focused.
+ * Version:           1.0.1
  * Author:            WebTend
  * Author URI:        https://webtend.net/
  * License:           GPL-2.0-or-later
@@ -26,7 +26,7 @@ if ( defined( 'CARTEXA_VERSION' ) ) {
 }
 
 // ── Constants ──────────────────────────────────────────────────────────────
-define( 'CARTEXA_VERSION',  '1.0.0' );
+define( 'CARTEXA_VERSION',  '1.0.1' );
 define( 'CARTEXA_FILE',     __FILE__ );
 define( 'CARTEXA_PATH',     plugin_dir_path( __FILE__ ) );
 define( 'CARTEXA_URL',      plugin_dir_url( __FILE__ ) );

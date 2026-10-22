@@ -2,7 +2,7 @@
 /**
  * Settings Manager — MVP v1.0
  *
- * Single source of truth for all 12 Cartexa feature options.
+ * Single source of truth for all Cartexa feature options.
  *
  * Feature groups:
  * 1.  Side Cart (AJAX drawer)         — existing
@@ -182,6 +182,16 @@ class Settings {
 			// ── Feature: Undo Remove ─────────────────────────────
 			'enable_undo_remove'        => 'yes',
 			'undo_remove_duration'      => '5',
+
+			// ── Feature: Save for Later (v1.0.1) ────────────────
+			'enable_save_for_later'     => 'yes',
+			'save_for_later_btn_text'   => '',
+			'restore_btn_text'          => '',
+
+			// ── Feature: Coupon Box (v1.0.1) ─────────────────────
+			'enable_coupon_box'         => 'yes',
+			'coupon_box_placeholder'    => '',
+			'coupon_box_btn_text'       => '',
 		);
 	}
 
@@ -293,6 +303,10 @@ class Settings {
 			'enable_toast', 'toast_show_thumb',
 			// Undo Remove.
 			'enable_undo_remove',
+			// Save for Later.
+			'enable_save_for_later',
+			// Coupon Box.
+			'enable_coupon_box',
 		);
 		foreach ( $toggles as $key ) {
 			$clean[ $key ] = ! empty( $input[ $key ] ) ? 'yes' : 'no';
@@ -347,6 +361,8 @@ class Settings {
 			'shipping_bar_msg_progress', 'shipping_bar_msg_reached',
 			'scarcity_message',
 			'trust_custom_text_1', 'trust_custom_text_2',
+			'save_for_later_btn_text', 'restore_btn_text',
+			'coupon_box_placeholder', 'coupon_box_btn_text',
 		);
 		foreach ( $text_keys as $key ) {
 			$clean[ $key ] = sanitize_text_field( $input[ $key ] ?? '' );
