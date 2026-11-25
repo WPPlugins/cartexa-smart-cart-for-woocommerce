@@ -99,7 +99,8 @@ class Frontend {
 	 * @return void
 	 */
 	public function render_drawer(): void {
-		if ( ! Settings::fetch_bool( 'enable_drawer' ) ) {
+		// Print markup only where the matching CSS/JS is loaded.
+		if ( ! Settings::fetch_bool( 'enable_drawer' ) || ! Assets::should_load_frontend() ) {
 			return;
 		}
 
@@ -118,7 +119,8 @@ class Frontend {
 	 * @return void
 	 */
 	public function render_overlay(): void {
-		if ( ! Settings::fetch_bool( 'enable_drawer' ) ) {
+		// Print markup only where the matching CSS/JS is loaded.
+		if ( ! Settings::fetch_bool( 'enable_drawer' ) || ! Assets::should_load_frontend() ) {
 			return;
 		}
 		self::get_template( 'cart-overlay.php' );
@@ -236,7 +238,12 @@ class Frontend {
 		$s       = Settings::instance();
 		$classes = array( 'cartexa-drawer' );
 
-		$classes[] = 'cartexa-drawer--' . $s->get_string( 'drawer_position', 'right' );
+		// v1.0.2: popup layout replaces the side position class.
+		if ( 'popup' === $s->get_string( 'drawer_layout', 'side' ) ) {
+			$classes[] = 'cartexa-drawer--popup';
+		} else {
+			$classes[] = 'cartexa-drawer--' . $s->get_string( 'drawer_position', 'right' );
+		}
 		$classes[] = 'cartexa-drawer--anim-' . $s->get_string( 'animation_style', 'slide' );
 
 		/**

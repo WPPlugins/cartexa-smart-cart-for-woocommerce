@@ -69,6 +69,18 @@ class Ajax {
 		add_action( 'wp_ajax_cartexa_refresh_nonce',        array( $this, 'handle_refresh_nonce' ) );
 		add_action( 'wp_ajax_nopriv_cartexa_refresh_nonce', array( $this, 'handle_refresh_nonce' ) );
 
+		// Undo remove — restores an item the shopper just removed.
+		if ( Settings::fetch_bool( 'enable_undo_remove' ) ) {
+			add_action( 'wp_ajax_cartexa_undo_remove',        array( $this, 'handle_undo_remove' ) );
+			add_action( 'wp_ajax_nopriv_cartexa_undo_remove', array( $this, 'handle_undo_remove' ) );
+		}
+
+		// Cross-sell slider (v1.0.2) — one-click add.
+		if ( \Cartexa\Modules\Cross_Sells::is_enabled() ) {
+			add_action( 'wp_ajax_cartexa_add_cross_sell',        array( $this, 'handle_add_cross_sell' ) );
+			add_action( 'wp_ajax_nopriv_cartexa_add_cross_sell', array( $this, 'handle_add_cross_sell' ) );
+		}
+
 		// Coupon Box (v1.0.1).
 		if ( Settings::fetch_bool( 'enable_coupon_box' ) && wc_coupons_enabled() ) {
 			add_action( 'wp_ajax_cartexa_apply_coupon',         array( $this, 'handle_apply_coupon' ) );
@@ -189,7 +201,7 @@ class Ajax {
 		// subscriptions, min/max qty plugins) block the update — exactly what the
 		// WC native cart page does before calling set_quantity().
 		$passed = apply_filters(
-			'woocommerce_update_cart_validation',
+			'woocommerce_update_cart_validation', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Intentionally runs WooCommerce's own core filter.
 			true,
 			$cart_item_key,
 			$cart_item,
@@ -267,6 +279,8 @@ class Ajax {
 	 * @return void
 	 */
 	public function handle_refresh_nonce(): void {
+		// Never let a CDN/page cache store a nonce.
+		nocache_headers();
 		wp_send_json_success(
 			array( 'nonce' => wp_create_nonce( self::NONCE_ACTION ) )
 		);
@@ -307,10 +321,11 @@ class Ajax {
 			$max_qty = ( -1 === $raw_max ) ? 9999 : max( 1, (int) $raw_max );
 
 			$items[] = array(
-				'key'          => esc_attr( $cart_item_key ),
+				// Raw values: the JS renderer escapes on output (escaping here too caused "&amp;amp;").
+				'key'          => (string) $cart_item_key,
 				'product_id'   => (int) $cart_item['product_id'],
 				'variation_id' => (int) ( $cart_item['variation_id'] ?? 0 ),
-				'name'         => esc_html( $product->get_name() ),
+				'name'         => wp_strip_all_tags( $product->get_name() ),
 				'qty'          => (int) $cart_item['quantity'],
 				'max_qty'      => $max_qty,
 				'price'        => wp_kses_post( wc_price( $product->get_price() ) ),
@@ -320,19 +335,94 @@ class Ajax {
 				'meta_html'    => wp_kses_post( $meta_html ),
 				'is_virtual'   => (bool) $product->is_virtual(),
 				'is_in_stock'  => (bool) $product->is_in_stock(),
+				'scarcity_html' => \Cartexa\Modules\Scarcity::get_message_html( $product ),
 			);
 		}
 
+		$subtotal_raw = (float) $cart->get_subtotal();
+		$discount     = (float) $cart->get_discount_total();
+
 		return array(
-			'items'        => $items,
-			'item_count'   => (int) $cart->get_cart_contents_count(),
-			'subtotal'     => wp_kses_post( $cart->get_cart_subtotal() ),
-			'subtotal_raw' => (float) $cart->get_subtotal(),
-			'cart_url'     => esc_url( wc_get_cart_url() ),
-			'checkout_url' => esc_url( wc_get_checkout_url() ),
-			'is_empty'     => (bool) $cart->is_empty(),
-			'currency'     => esc_html( get_woocommerce_currency_symbol() ),
+			'items'            => $items,
+			'item_count'       => (int) $cart->get_cart_contents_count(),
+			'subtotal'         => wp_kses_post( $cart->get_cart_subtotal() ),
+			'subtotal_raw'     => $subtotal_raw,
+			'cart_url'         => esc_url( wc_get_cart_url() ),
+			'checkout_url'     => esc_url( wc_get_checkout_url() ),
+			'is_empty'         => (bool) $cart->is_empty(),
+			'currency'         => esc_html( get_woocommerce_currency_symbol() ),
+			'coupons'          => array_map( 'wc_strtoupper', array_values( $cart->get_applied_coupons() ) ),
+			'discount_html'    => $discount > 0 ? wp_kses_post( wc_price( $discount ) ) : '',
+			'shipping_bar'     => Settings::fetch_bool( 'enable_shipping_bar' ) ? \Cartexa\Modules\Shipping_Bar::get_bar_data( $subtotal_raw ) : null,
+			'cross_sells_html' => \Cartexa\Modules\Cross_Sells::is_enabled() ? \Cartexa\Modules\Cross_Sells::instance()->get_html() : '',
 		);
+	}
+
+	// ─── Undo remove ─────────────────────────────────────────────
+
+	/**
+	 * Put a just-removed item back into the cart (WooCommerce keeps it in the
+	 * session as "removed cart contents").
+	 * POST params: nonce, cart_item_key
+	 */
+	public function handle_undo_remove(): void {
+		$this->verify_nonce();
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified via $this->verify_nonce() above.
+		$cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
+		// phpcs:enable
+
+		$removed = WC()->cart->get_removed_cart_contents();
+
+		if ( '' === $cart_item_key || ! isset( $removed[ $cart_item_key ] ) ) {
+			wp_send_json_error(
+				array( 'message' => esc_html__( 'This item can no longer be restored.', 'cartexa-smart-cart-for-woocommerce' ) )
+			);
+		}
+
+		WC()->cart->restore_cart_item( $cart_item_key );
+		WC()->cart->calculate_totals();
+		wp_send_json_success( $this->build_cart_payload() );
+	}
+
+	// ─── Cross-sell slider (v1.0.2) ──────────────────────────────
+
+	/**
+	 * Add a suggested product (quantity 1) and return the fresh cart payload.
+	 * POST params: nonce, product_id
+	 */
+	public function handle_add_cross_sell(): void {
+		$this->verify_nonce();
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified via $this->verify_nonce() above.
+		$product_id = isset( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
+		// phpcs:enable
+
+		$product = $product_id ? wc_get_product( $product_id ) : false;
+
+		if (
+			! $product
+			|| 'publish' !== get_post_status( $product_id )
+			|| ! \Cartexa\Modules\Cross_Sells::can_quick_add( $product )
+		) {
+			wp_send_json_error(
+				array( 'message' => esc_html__( 'This product cannot be added from here.', 'cartexa-smart-cart-for-woocommerce' ) )
+			);
+		}
+
+		$added = WC()->cart->add_to_cart( $product_id, 1 );
+
+		if ( ! $added ) {
+			$notices = wc_get_notices( 'error' );
+			wc_clear_notices();
+			$msg = ! empty( $notices )
+				? wp_strip_all_tags( $notices[0]['notice'] )
+				: __( 'Could not add this product.', 'cartexa-smart-cart-for-woocommerce' );
+			wp_send_json_error( array( 'message' => $msg ) );
+		}
+
+		WC()->cart->calculate_totals();
+		wp_send_json_success( $this->build_cart_payload() );
 	}
 
 	// ─── Coupon Box (v1.0.1) ─────────────────────────────────────

@@ -67,16 +67,6 @@ final class Core {
 	 * @return void
 	 */
 	private function setup(): void {
-		// Load plugin translations — WP 4.6+ handles auto-loading but explicit
-		// call ensures compatibility and passes WP.org automated checks.
-		add_action( 'init', static function (): void {
-			load_plugin_textdomain(
-				'cartexa-smart-cart-for-woocommerce',
-				false,
-				dirname( plugin_basename( CARTEXA_FILE ) ) . '/languages'
-			);
-		} );
-
 		// Run DB upgrades first — no subsystem registration needed (static class).
 		Install::maybe_run_upgrades();
 

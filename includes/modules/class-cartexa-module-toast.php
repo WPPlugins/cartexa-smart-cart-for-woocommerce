@@ -64,6 +64,10 @@ class Toast {
 	 * @return void
 	 */
 	public function render_container(): void {
+		if ( ! \Cartexa\Assets::should_load_frontend() ) {
+			return;
+		}
+
 		$position = Settings::fetch( 'toast_position', 'top-right' );
 		?>
 		<div

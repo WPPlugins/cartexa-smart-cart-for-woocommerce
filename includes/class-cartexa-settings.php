@@ -92,7 +92,7 @@ class Settings {
 			// ══════════════════════════════════════════════════════
 			// 2. FLOATING CART BUTTON
 			// ══════════════════════════════════════════════════════
-			'enable_floating_cart'      => 'yes',
+			'enable_floating_cart'      => 'no',
 			'floating_cart_position'    => 'bottom-right', // bottom-right | bottom-left
 			'floating_cart_icon'        => 'bag',           // bag | basket | trolley
 			'floating_cart_label'       => '',              // Optional label text.
@@ -119,7 +119,7 @@ class Settings {
 			// 6. FREE SHIPPING PROGRESS BAR
 			// ══════════════════════════════════════════════════════
 			'enable_shipping_bar'       => 'yes',
-			'shipping_threshold'        => '50',            // Amount for free shipping.
+			'shipping_threshold'        => '0',             // 0 = auto-detect from WooCommerce free shipping.
 			'shipping_bar_msg_progress' => '',              // e.g. "Add {amount} more for free shipping!"
 			'shipping_bar_msg_reached'  => '',              // e.g. "🎉 You've unlocked free shipping!"
 			'shipping_bar_color'        => '#10b981',       // Progress fill color.
@@ -192,6 +192,20 @@ class Settings {
 			'enable_coupon_box'         => 'yes',
 			'coupon_box_placeholder'    => '',
 			'coupon_box_btn_text'       => '',
+
+			// ── Feature: Cross-sell slider (v1.0.2) ──────────────
+			'enable_cross_sells'        => 'yes',
+			'cross_sells_title'         => '',
+			'cross_sells_limit'         => '4',
+			'cross_sells_fallback'      => 'yes',  // Fall back to related products.
+
+			// ── Feature: Style & Layout (v1.0.2) ─────────────────
+			'drawer_layout'             => 'side',      // side | popup
+			'style_drawer_radius'       => '0',         // px, 0-28
+			'style_btn_shape'           => 'pill',      // pill | rounded | square
+			'style_shadow'              => 'soft',      // soft | strong | none
+			'style_font'                => 'system',    // system | theme
+			'mobile_full_width'         => 'yes',
 		);
 	}
 
@@ -277,6 +291,23 @@ class Settings {
 		$clean    = array();
 		$defaults = self::get_defaults();
 
+		// The admin UI renders ONE settings section at a time, so a save only
+		// posts the fields of that section. The form lists them in `__keys`.
+		// Every key NOT in that list keeps its currently saved value; without
+		// this, saving one tab would reset every other tab to defaults.
+		// Input without `__keys` (import, defaults, programmatic) is a full save.
+		if ( isset( $input['__keys'] ) ) {
+			$posted_keys = array_filter( array_map( 'sanitize_key', explode( ',', (string) $input['__keys'] ) ) );
+			$saved       = get_option( self::OPTION_KEY, array() );
+			$base        = wp_parse_args( is_array( $saved ) ? $saved : array(), $defaults );
+			unset( $input['__keys'] );
+			foreach ( $base as $base_key => $base_value ) {
+				if ( ! in_array( $base_key, $posted_keys, true ) ) {
+					$input[ $base_key ] = $base_value;
+				}
+			}
+		}
+
 		// ── All toggle keys (yes/no checkboxes) ──────────────────
 		$toggles = array(
 			// Side cart.
@@ -307,9 +338,11 @@ class Settings {
 			'enable_save_for_later',
 			// Coupon Box.
 			'enable_coupon_box',
+			// Cross-sells + style (v1.0.2).
+			'enable_cross_sells', 'cross_sells_fallback', 'mobile_full_width',
 		);
 		foreach ( $toggles as $key ) {
-			$clean[ $key ] = ! empty( $input[ $key ] ) ? 'yes' : 'no';
+			$clean[ $key ] = ( ! empty( $input[ $key ] ) && 'no' !== $input[ $key ] ) ? 'yes' : 'no';
 		}
 
 		// ── Selects with allowlists ───────────────────────────────
@@ -323,6 +356,10 @@ class Settings {
 			'trust_badges_position'   => array( 'after_actions', 'drawer_bottom' ),
 			'nav_menu_position'       => array( 'first', 'last' ),
 			'toast_position'          => array( 'top-right', 'top-left', 'bottom-right', 'bottom-left' ),
+			'drawer_layout'           => array( 'side', 'popup' ),
+			'style_btn_shape'         => array( 'pill', 'rounded', 'square' ),
+			'style_shadow'            => array( 'soft', 'strong', 'none' ),
+			'style_font'              => array( 'system', 'theme' ),
 		);
 		foreach ( $selects as $key => $allowed ) {
 			$clean[ $key ] = in_array( $input[ $key ] ?? '', $allowed, true )
@@ -341,10 +378,12 @@ class Settings {
 		$clean['floating_cart_offset_x'] = (string) max( 8, min( 120, (int) ( $input['floating_cart_offset_x'] ?? 24 ) ) );
 		$clean['floating_cart_offset_y'] = (string) max( 8, min( 120, (int) ( $input['floating_cart_offset_y'] ?? 24 ) ) );
 		$clean['mini_cart_max_items']  = (string) max( 1,  min( 10,  (int) ( $input['mini_cart_max_items'] ?? 5 ) ) );
-		$clean['shipping_threshold']   = (string) max( 0,  min( 9999,(float) ( $input['shipping_threshold'] ?? 50 ) ) );
+		$clean['shipping_threshold']   = (string) max( 0,  min( 9999,(float) ( $input['shipping_threshold'] ?? 0 ) ) );
 		$clean['scarcity_threshold']   = (string) max( 1,  min( 50,  (int) ( $input['scarcity_threshold'] ?? 5 ) ) );
 		$clean['toast_duration']       = (string) max( 1,  min( 10,  (int) ( $input['toast_duration'] ?? 3 ) ) );
 		$clean['undo_remove_duration'] = (string) max( 3,  min( 10,  (int) ( $input['undo_remove_duration'] ?? 5 ) ) );
+		$clean['cross_sells_limit']    = (string) max( 1,  min( 8,   (int) ( $input['cross_sells_limit'] ?? 4 ) ) );
+		$clean['style_drawer_radius']  = (string) max( 0,  min( 28,  (int) ( $input['style_drawer_radius'] ?? 0 ) ) );
 
 		// ── Colors ────────────────────────────────────────────────
 		$color_keys = array( 'accent_color', 'shipping_bar_color', 'scarcity_color' );
@@ -363,6 +402,7 @@ class Settings {
 			'trust_custom_text_1', 'trust_custom_text_2',
 			'save_for_later_btn_text', 'restore_btn_text',
 			'coupon_box_placeholder', 'coupon_box_btn_text',
+			'cross_sells_title',
 		);
 		foreach ( $text_keys as $key ) {
 			$clean[ $key ] = sanitize_text_field( $input[ $key ] ?? '' );

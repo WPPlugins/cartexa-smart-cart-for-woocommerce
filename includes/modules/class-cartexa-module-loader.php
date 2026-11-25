@@ -78,7 +78,10 @@ class Loader {
 		Toast::instance();
 
 		// v1.0.1: Save for Later.
-		\Cartexa\Module_Save_For_Later::instance()->hooks();
+		Save_For_Later::instance()->hooks();
+
+		// v1.0.2: Cross-sell slider.
+		Cross_Sells::instance();
 
 		/**
 		 * Fires after all modules have been booted.

@@ -10,16 +10,18 @@
  * @since   1.0.1
  */
 
-namespace Cartexa;
+namespace Cartexa\Modules;
+
+use Cartexa\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Class Module_Save_For_Later
+ * Class Save_For_Later
  *
  * @since 1.0.1
  */
-class Module_Save_For_Later {
+class Save_For_Later {
 
 	/** Storage keys. */
 	const SESSION_KEY = 'cartexa_saved_items';

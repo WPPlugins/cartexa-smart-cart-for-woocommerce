@@ -135,6 +135,16 @@ $is_empty     = ! $wc_cart || $wc_cart->is_empty();
 
 			<?php endif; ?>
 		</div><!-- /.cartexa-drawer__items -->
+
+		<?php
+		/**
+		 * Hook: cartexa_drawer_after_items
+		 * Cross-sell slider renders here (inside the scrolling body).
+		 *
+		 * @since 1.0.2
+		 */
+		do_action( 'cartexa_drawer_after_items' );
+		?>
 	</div><!-- /.cartexa-drawer__body -->
 
 	<?php
@@ -146,8 +156,8 @@ $is_empty     = ! $wc_cart || $wc_cart->is_empty();
 		?>
 		<div class="cartexa-saved-items-wrap">
 			<?php
-			if ( class_exists( '\\Cartexa\\Module_Save_For_Later' ) ) {
-				echo \Cartexa\Module_Save_For_Later::instance()->get_rendered_saved_list(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			if ( class_exists( '\\Cartexa\\Modules\\Save_For_Later' ) ) {
+				echo \Cartexa\Modules\Save_For_Later::instance()->get_rendered_saved_list(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			?>
 		</div>

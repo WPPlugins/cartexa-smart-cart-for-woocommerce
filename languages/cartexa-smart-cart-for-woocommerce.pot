@@ -1,649 +1,1351 @@
-# Copyright (C) 2024 Cartexa
-# This file is distributed under the same license as the Cartexa – Cart Suite for WooCommerce plugin.
-# Cartexa <hello@cartexa.io>, 2024.
-#
+# Copyright (C) 2026 WebTend
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cartexa – Smart Cart for WooCommerce 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cartexa-smart-cart\n"
-"Last-Translator: Cartexa <hello@cartexa.io>\n"
+"Project-Id-Version: Cartexa – Smart Cart for WooCommerce 1.0.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cartexa-smart-cart-for-woocommerce\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2024-01-01T00:00:00+00:00\n"
+"POT-Creation-Date: 2026-11-11T02:47:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.8.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cartexa-smart-cart-for-woocommerce\n"
 
-#. Plugin Name
+#. Plugin Name of the plugin
+#: cartexa-smart-cart.php
 msgid "Cartexa – Smart Cart for WooCommerce"
 msgstr ""
 
-#. Plugin URI
-msgid "https://cartexa.io/plugins/cart-suite"
-msgstr ""
-
-#. Description
-msgid "A modern, conversion-focused side drawer cart, Ajax mini cart, and live cart experience for WooCommerce — zero jQuery dependency."
-msgstr ""
-
-#. Author
-msgid "Cartexa"
-msgstr ""
-
-#. Author URI
-msgid "https://cartexa.io"
-msgstr ""
-
+#. Plugin URI of the plugin
 #: cartexa-smart-cart.php
-msgid "Cartexa requires PHP %1$s or higher. Your server is running PHP %2$s."
+msgid "https://wordpress.org/plugins/cartexa-smart-cart-for-woocommerce/"
 msgstr ""
 
-msgid "Cartexa requires WordPress %1$s or higher. You are running %2$s."
+#. Description of the plugin
+#: cartexa-smart-cart.php
+msgid "Modern AJAX side cart for WooCommerce — slide-in drawer, floating cart button, free shipping bar, trust badges, scarcity messages & more. No jQuery dependency. Lightweight & conversion-focused."
 msgstr ""
 
-msgid "Cartexa requires WooCommerce to be installed and active."
+#. Author of the plugin
+#: cartexa-smart-cart.php
+msgid "WebTend"
 msgstr ""
 
-msgid "Cartexa requires WooCommerce %1$s or higher. You are running %2$s."
+#. Author URI of the plugin
+#: cartexa-smart-cart.php
+msgid "https://webtend.net/"
 msgstr ""
 
-#: includes/class-cartexa-core.php
-msgid "Cloning is forbidden."
-msgstr ""
-
-msgid "Unserializing is forbidden."
-msgstr ""
-
-#: includes/class-cartexa-ajax.php
-msgid "Security check failed. Please refresh the page."
-msgstr ""
-
-msgid "Invalid cart item."
-msgstr ""
-
-msgid "Cart item not found."
-msgstr ""
-
-msgid "Could not update quantity. Please check stock availability."
-msgstr ""
-
-msgid "Invalid request."
-msgstr ""
-
-msgid "Could not remove item. Please try again."
-msgstr ""
-
-#: includes/class-cartexa-assets.php
-msgid "Removing…"
-msgstr ""
-
-msgid "Updating…"
-msgstr ""
-
-msgid "Your cart is empty."
-msgstr ""
-
-msgid "Continue Shopping"
-msgstr ""
-
-msgid "View Cart"
-msgstr ""
-
-msgid "Checkout"
-msgstr ""
-
-msgid "Subtotal"
-msgstr ""
-
-msgid "Connection error. Please try again."
-msgstr ""
-
-msgid "Something went wrong. Please refresh the page."
-msgstr ""
-
-#: frontend/templates/cart-drawer.php
-msgid "Shopping Cart"
-msgstr ""
-
-msgid "Your Cart"
-msgstr ""
-
-msgid "items"
-msgstr ""
-
-msgid "Close cart"
-msgstr ""
-
-msgid "Cart items"
-msgstr ""
-
-#: admin/class-cartexa-admin-panel.php
-msgid "Cartexa Settings"
-msgstr ""
-
-msgid "Cartexa"
-msgstr ""
-
-msgid "You do not have permission to access this page."
-msgstr ""
-
-msgid "Drawer Cart"
-msgstr ""
-
-msgid "Display Options"
-msgstr ""
-
-msgid "Empty Cart State"
-msgstr ""
-
-msgid "Advanced"
-msgstr ""
-
-msgid "Enable Side Drawer"
-msgstr ""
-
-msgid "Show a slide-in cart panel instead of redirecting to the cart page."
-msgstr ""
-
-msgid "Drawer Position"
-msgstr ""
-
-msgid "Right"
-msgstr ""
-
-msgid "Left"
-msgstr ""
-
-msgid "Open Drawer On"
-msgstr ""
-
-msgid "When should the drawer open automatically?"
-msgstr ""
-
-msgid "Add to Cart + Cart Icon Click"
-msgstr ""
-
-msgid "Add to Cart only"
-msgstr ""
-
-msgid "Cart Icon Click only"
-msgstr ""
-
-msgid "Open Animation"
-msgstr ""
-
-msgid "Slide"
-msgstr ""
-
-msgid "Fade"
-msgstr ""
-
-msgid "None"
-msgstr ""
-
-msgid "Close on Overlay Click"
-msgstr ""
-
-msgid "Clicking the backdrop closes the drawer."
-msgstr ""
-
-msgid "Show Cart Subtotal"
-msgstr ""
-
-msgid "Show Checkout Button"
-msgstr ""
-
-msgid "Show View Cart Button"
-msgstr ""
-
-msgid "Show Item Count Badge"
-msgstr ""
-
-msgid "Show Continue Shopping Button"
-msgstr ""
-
-msgid "Empty Cart Message"
-msgstr ""
-
-msgid "Custom message when cart is empty. Leave blank for default."
-msgstr ""
-
-msgid "Button Label"
-msgstr ""
-
-msgid "CTA button label shown on empty cart."
-msgstr ""
-
-msgid "Button URL"
-msgstr ""
-
-msgid "Where the button links. Defaults to Shop page."
-msgstr ""
-
-msgid "Start Shopping"
-msgstr ""
-
-msgid "Load Assets on All Pages"
-msgstr ""
-
-msgid "Enable only if the cart icon appears on non-WooCommerce pages not detected automatically."
-msgstr ""
-
-msgid "Debug Mode"
-msgstr ""
-
-msgid "Logs AJAX responses to the browser console. Disable in production."
-msgstr ""
-
-msgid "Configure the side drawer cart that slides in when customers add items or click the cart icon."
-msgstr ""
-
-msgid "Customize the experience when a customer opens the drawer with no items."
-msgstr ""
-
-msgid "Cartexa – Cart Suite"
-msgstr ""
-
-msgid "Version %s"
-msgstr ""
-
-msgid "Upgrade to Pro"
-msgstr ""
-
-msgid "Save Settings"
-msgstr ""
-
-msgid "Supercharge Your Cart"
-msgstr ""
-
-msgid "Unlock powerful conversion features:"
-msgstr ""
-
-msgid "Free Shipping Progress Bar"
-msgstr ""
-
-msgid "Cart Cross-sell & Upsells"
-msgstr ""
-
-msgid "Sticky Add to Cart Bar"
-msgstr ""
-
-msgid "Coupon Code in Drawer"
-msgstr ""
-
-msgid "Cart Countdown Timer"
-msgstr ""
-
-msgid "5+ Premium Drawer Themes"
-msgstr ""
-
-msgid "Exit-Intent Popup"
-msgstr ""
-
-msgid "Analytics Dashboard"
-msgstr ""
-
-msgid "Upgrade to Pro →"
-msgstr ""
-
-msgid "PRO"
-msgstr ""
-
-msgid "Quick Links"
-msgstr ""
-
-msgid "Documentation"
-msgstr ""
-
-msgid "Support Forum"
-msgstr ""
-
-msgid "Rate the Plugin"
-msgstr ""
-
-msgid "Cart Icon Shortcode"
-msgstr ""
-
-msgid "Settings"
-msgstr ""
-
-msgid "Go Pro ⭐"
-msgstr ""
-
-#: includes/class-cartexa-shortcodes.php
+#: admin/class-cartexa-admin-panel.php:60
+#: includes/class-cartexa-shortcodes.php:75
+#: includes/class-cartexa-widget.php:85
+#: includes/class-cartexa-widget.php:121
+#: includes/class-cartexa-widget.php:208
 msgid "Cart"
 msgstr ""
 
-msgid "%d item in cart"
-msgid_plural "%d items in cart"
-msgstr[0] ""
-msgstr[1] ""
+#: admin/class-cartexa-admin-panel.php:62
+#: admin/class-cartexa-admin-panel.php:303
+#: admin/class-cartexa-admin-panel.php:352
+msgid "Side Cart"
+msgstr ""
 
+#: admin/class-cartexa-admin-panel.php:63
+#: admin/class-cartexa-admin-panel.php:304
+msgid "Floating Cart"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:64
+#: admin/class-cartexa-admin-panel.php:306
+msgid "Style & Layout"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:68
+msgid "Conversion"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:70
+msgid "Shipping Bar"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:71
+msgid "Cross-sells"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:72
+#: admin/class-cartexa-admin-panel.php:308
+#: admin/class-cartexa-admin-panel.php:560
+msgid "Coupon Box"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:73
+#: admin/class-cartexa-admin-panel.php:309
+#: admin/class-cartexa-admin-panel.php:579
+#: admin/class-cartexa-admin-panel.php:583
+#: frontend/templates/cart-item.php:163
+#: includes/class-cartexa-assets.php:447
+msgid "Save for Later"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:74
+#: admin/class-cartexa-admin-panel.php:310
+#: admin/class-cartexa-admin-panel.php:598
+msgid "Trust Badges"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:75
+msgid "Stock Scarcity"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:79
+#: admin/class-cartexa-admin-panel.php:320
+#: admin/class-cartexa-admin-panel.php:1181
+msgid "Settings"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:81
+msgid "Display"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:82
+#: admin/class-cartexa-admin-panel.php:313
+msgid "Cart Icon"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:83
+msgid "Nav Menu"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:84
+msgid "Toasts"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:85
+msgid "Undo Remove"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:86
+#: admin/class-cartexa-admin-panel.php:314
+msgid "Advanced"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:87
+msgid "Export / Import"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:129
+msgid "Cartexa – Smart Cart"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:130
+msgid "Cartexa"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:168
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:179
+msgid "Cartexa settings navigation"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:260
+msgid "Save Changes"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:305
+#: admin/class-cartexa-admin-panel.php:374
+#: admin/class-cartexa-admin-panel.php:424
+msgid "Free Shipping Bar"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:307
+#: admin/class-cartexa-admin-panel.php:532
+msgid "Cross-sell Slider"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:311
+#: admin/class-cartexa-admin-panel.php:639
+msgid "Stock Scarcity Messages"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:312
+msgid "Display Settings"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:315
+msgid "Export / Import Settings"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:316
+#: admin/class-cartexa-admin-panel.php:958
+msgid "Nav Menu Cart Icon"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:317
+msgid "Toast Notifications"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:318
+#: admin/class-cartexa-admin-panel.php:1011
+msgid "Undo Remove Item"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:325
+msgid "Configure the slide-in AJAX cart drawer."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:326
+msgid "A persistent floating button that opens the cart."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:327
+msgid "Show progress toward free shipping inside the drawer."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:328
+msgid "Choose side drawer or popup, then tune corners, buttons, shadow and font."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:329
+msgid "Recommend products inside the cart and let shoppers add them in one click."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:330
+msgid "Let customers apply coupon codes inside the drawer."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:331
+msgid "Allow shoppers to save items and restore them anytime."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:332
+msgid "Reassurance badges to reduce checkout hesitation."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:333
+msgid "Show low-stock warnings to create urgency."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:334
+msgid "Control what shows inside the cart drawer footer."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:335
+msgid "Style and color of the cart icon trigger."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:336
+msgid "Performance, debug, and developer options."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:337
+msgid "Backup, restore, and copy settings between sites."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:338
+msgid "Automatically add the cart icon to your navigation menu."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:339
+msgid "Non-blocking \"Added to cart!\" notifications."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:340
+msgid "Let customers undo accidental item removal."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:355
+#: admin/class-cartexa-admin-panel.php:398
+#: admin/class-cartexa-admin-panel.php:601
+#: admin/class-cartexa-admin-panel.php:642
+#: admin/class-cartexa-admin-panel.php:960
+msgid "Enable module"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:355
+msgid "Show slide-in drawer instead of redirecting to cart page."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:356
+msgid "Drawer position"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:356
+msgid "Right"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:356
+msgid "Left"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:357
+msgid "Open drawer on"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:358
+msgid "Add to Cart + Icon Click"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:359
+msgid "Add to Cart only"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:360
+msgid "Icon Click only"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:362
+msgid "Open animation"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:363
+msgid "Slide"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:364
+msgid "Fade"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:365
+#: admin/class-cartexa-admin-panel.php:487
+msgid "None"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:367
+msgid "Drawer width"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:368
+msgid "Close on overlay click"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:377
+#: admin/class-cartexa-admin-panel.php:427
+msgid "Enable shipping bar"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:378
+#: admin/class-cartexa-admin-panel.php:428
+msgid "Manual threshold (optional)"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:378
+#: admin/class-cartexa-admin-panel.php:428
+msgid "Leave at 0 to auto-detect from your WooCommerce free shipping method."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:379
+#: admin/class-cartexa-admin-panel.php:429
+msgid "Message before threshold"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:379
+#: admin/class-cartexa-admin-panel.php:429
+msgid "Spend {amount} more for free shipping!"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:380
+#: admin/class-cartexa-admin-panel.php:430
+msgid "Message after threshold"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:380
+#: admin/class-cartexa-admin-panel.php:430
+msgid "🎉 You've unlocked free shipping!"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:381
+#: admin/class-cartexa-admin-panel.php:431
+msgid "Bar fill color"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:395
+msgid "Floating Cart Button"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:399
+msgid "Bubble position"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:400
+#: admin/class-cartexa-admin-panel.php:996
+msgid "Bottom Right"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:401
+#: admin/class-cartexa-admin-panel.php:997
+msgid "Bottom Left"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:403
+#: admin/class-cartexa-admin-panel.php:711
+msgid "Icon style"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:404
+#: includes/class-cartexa-widget.php:150
 msgid "Shopping Bag"
 msgstr ""
 
+#: admin/class-cartexa-admin-panel.php:405
+#: includes/class-cartexa-widget.php:151
 msgid "Shopping Basket"
 msgstr ""
 
-msgid "Shopping Trolley"
+#: admin/class-cartexa-admin-panel.php:406
+#: admin/class-cartexa-admin-panel.php:719
+msgid "Trolley"
 msgstr ""
 
-msgid "Show text label next to icon"
+#: admin/class-cartexa-admin-panel.php:408
+msgid "Button label (optional)"
 msgstr ""
 
-msgid "Label text:"
+#: admin/class-cartexa-admin-panel.php:408
+msgid "Leave blank to show icon only."
 msgstr ""
 
-msgid "Icon Style:"
+#: admin/class-cartexa-admin-panel.php:409
+msgid "Horizontal offset"
 msgstr ""
 
-msgid "Title (optional):"
+#: admin/class-cartexa-admin-panel.php:410
+msgid "Vertical offset"
 msgstr ""
 
-#: includes/class-cartexa-widget.php
-msgid "Cartexa Cart Icon"
+#: admin/class-cartexa-admin-panel.php:445
+msgid "Layout"
 msgstr ""
 
-msgid "Display the Cartexa cart icon with a live item count badge. Opens the slide-in cart drawer on click."
+#: admin/class-cartexa-admin-panel.php:450
+msgid "Cart layout"
 msgstr ""
 
-#: frontend/templates/cart-item.php
-msgid "Quantity for %s"
+#: admin/class-cartexa-admin-panel.php:452
+msgid "Side drawer (slides in from the edge)"
 msgstr ""
 
-msgid "Decrease quantity"
+#: admin/class-cartexa-admin-panel.php:453
+msgid "Centered popup"
 msgstr ""
 
-msgid "Increase quantity"
+#: admin/class-cartexa-admin-panel.php:455
+msgid "The popup layout opens the same cart in the middle of the screen."
 msgstr ""
 
-msgid "Remove %s from cart"
+#: admin/class-cartexa-admin-panel.php:459
+msgid "Full width on mobile"
 msgstr ""
 
-msgid "Out of Stock"
+#: admin/class-cartexa-admin-panel.php:460
+msgid "Use the whole screen width on phones."
 msgstr ""
 
-#: frontend/templates/cart-empty.php
+#: admin/class-cartexa-admin-panel.php:467
+msgid "Appearance"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:470
+msgid "Accent colour"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:471
+msgid "Corner radius"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:474
+msgid "Button shape"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:476
+msgid "Pill"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:477
+msgid "Rounded"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:478
+msgid "Square"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:483
+msgid "Shadow"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:485
+msgid "Soft"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:486
+msgid "Strong"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:492
+msgid "Font"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:494
+msgid "System font"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:495
+msgid "Inherit from my theme"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:503
+msgid "Live preview"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:509
+msgid "Your cart"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:514
+msgid "Sample product"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:516
+#: admin/class-cartexa-admin-panel.php:675
+#: frontend/templates/cart-drawer.php:217
+#: includes/class-cartexa-assets.php:359
+msgid "Checkout"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:537
+msgid "Enable cross-sell slider"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:538
+msgid "Shows the cross-sells you set on your products (Product data → Linked products), then upsells."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:540
+msgid "Section title"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:540
+#: includes/modules/class-cartexa-module-cross-sells.php:152
+msgid "You may also like"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:541
+msgid "Products to show"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:544
+msgid "Fall back to related products"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:545
+msgid "When your cart items have no cross-sells or upsells, suggest related products instead."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:563
+msgid "Enable coupon box"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:564
+msgid "Input placeholder"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:564
+#: includes/class-cartexa-assets.php:477
+msgid "Coupon code"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:565
+msgid "Button label"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:565
+#: includes/class-cartexa-assets.php:479
+msgid "Apply"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:582
+msgid "Enable Save for Later"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:583
+msgid "\"Save\" button label"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:584
+msgid "\"Move to Cart\" label"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:584
+#: includes/class-cartexa-assets.php:449
+#: includes/modules/class-cartexa-module-save-for-later.php:212
+msgid "Move to Cart"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:602
+#: admin/class-cartexa-admin-panel.php:993
+msgid "Position"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:603
+msgid "After action buttons"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:604
+msgid "Drawer bottom"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:610
+msgid "Default Badges"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:613
+msgid "🔒 Secure Checkout"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:614
+msgid "🔄 Easy Returns"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:615
+msgid "🚚 Fast Shipping"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:616
+msgid "💬 24/7 Support"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:621
+msgid "Custom Badges"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:624
+msgid "Custom badge 1"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:624
+msgid "e.g. Money-back guarantee"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:625
+msgid "Custom badge 2"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:625
+msgid "e.g. Free gift wrapping"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:643
+msgid "Show when stock ≤"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:644
+msgid "Message template"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:644
+msgid "Only {qty} left in stock!"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:644
+msgid "Use {qty} as placeholder for actual stock number."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:645
+msgid "Message color"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:659
+msgid "Drawer Footer"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:662
+msgid "Show cart subtotal"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:663
+msgid "Show tax note"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:664
+msgid "Show checkout button"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:665
+msgid "Show view cart button"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:666
+msgid "Show continue shopping"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:667
+msgid "Show item count badge"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:672
+msgid "Button Labels"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:675
+msgid "Checkout button"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:675
+#: admin/class-cartexa-admin-panel.php:676
+msgid "Leave blank for default."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:676
+msgid "View Cart button"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:676
+#: frontend/templates/cart-drawer.php:234
+#: includes/class-cartexa-assets.php:360
+#: includes/class-cartexa-assets.php:467
+msgid "View Cart"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:681
+msgid "Empty Cart State"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:684
+msgid "Empty cart message"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:684
+#: frontend/templates/cart-empty.php:22
+#: includes/class-cartexa-assets.php:410
+msgid "Your cart is empty."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:685
+msgid "CTA button text"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:685
+#: frontend/templates/cart-empty.php:23
 msgid "Start Shopping"
 msgstr ""
 
-#: frontend/templates/cart-drawer.php
+#: admin/class-cartexa-admin-panel.php:686
+msgid "CTA button URL"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:702
+msgid "Icon Style"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:706
+msgid "Enable cart icon"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:706
+msgid "Required for the [cartexa_cart_icon] shortcode and widget."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:717
+msgid "Bag"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:718
+msgid "Basket"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:734
+msgid "Icon size"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:739
+msgid "Accent color"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:740
+msgid "Badge, checkout button and interactive elements."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:745
+#: admin/class-cartexa-admin-panel.php:942
+msgid "Hex color code"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:746
+#: admin/class-cartexa-admin-panel.php:943
+msgid "Reset"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:762
+msgid "Shortcode"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:769
+msgid "Copy"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:772
+msgid "Or use the Cartexa Cart Icon widget in Appearance → Widgets."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:789
+msgid "Performance"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:791
+msgid "Load assets on all pages"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:791
+msgid "Enable if the cart icon appears on non-WooCommerce pages Cartexa doesn't detect automatically."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:795
+msgid "Developer Tools"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:797
+msgid "Debug mode"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:797
+msgid "Logs AJAX requests and responses to the browser console. Disable in production."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:801
+msgid "System Information"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:807
+msgid "Cartexa Version"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:808
+msgid "WordPress Version"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:809
+msgid "WooCommerce Version"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:810
+msgid "PHP Version"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:811
+msgid "Active Theme"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:812
+msgid "HPOS Active"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:812
+msgid "Yes"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:812
+msgid "No"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:961
+msgid "Automatically add the cart icon to your navigation menu — no shortcode needed."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:964
+#: includes/modules/class-cartexa-module-nav-menu.php:138
+msgid "All menus"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:969
+msgid "Menu location"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:970
+msgid "Which registered menu location to inject the cart icon into."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:971
+msgid "Icon position"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:972
+msgid "Last item (recommended)"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:973
+msgid "First item"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:987
+msgid "Toast Notification"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:989
+msgid "Enable toasts"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:990
+msgid "Show a non-blocking notification when a product is added to the cart."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:991
+msgid "Show product thumbnail"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:992
+msgid "Auto-dismiss after"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:994
+msgid "Top Right (recommended)"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:995
+msgid "Top Left"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1013
+msgid "Enable undo remove"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1014
+msgid "When a customer removes an item, show an \"Undo\" toast so they can restore it. Actual removal is delayed until the timer expires."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1015
+msgid "Undo window"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1030
+#: admin/class-cartexa-admin-panel.php:1043
+#: includes/class-cartexa-assets.php:544
+msgid "Export Settings"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1034
+msgid "Download settings"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1035
+msgid "Export all Cartexa settings as a JSON file. Use this to back up your configuration or copy it to another site."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1051
+#: admin/class-cartexa-admin-panel.php:1082
+#: includes/class-cartexa-assets.php:546
+msgid "Import Settings"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1055
+msgid "Upload settings file"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1056
+msgid "Import a previously exported Cartexa settings JSON file. This will overwrite your current settings."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1071
+msgid "Choose File"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1074
+msgid "No file chosen"
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1100
+#: admin/class-cartexa-admin-panel.php:1118
+msgid "Unauthorized."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1106
+#: admin/class-cartexa-admin-panel.php:1124
+msgid "Invalid nonce."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1135
+msgid "No settings data received."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1140
+msgid "Invalid settings format. Expected a JSON object."
+msgstr ""
+
+#: admin/class-cartexa-admin-panel.php:1148
+msgid "Settings imported."
+msgstr ""
+
+#: frontend/templates/cart-drawer.php:33
+msgid "Shopping Cart"
+msgstr ""
+
+#: frontend/templates/cart-drawer.php:51
+msgid "Your Cart"
+msgstr ""
+
+#: frontend/templates/cart-drawer.php:60
 msgid "item"
 msgid_plural "items"
 msgstr[0] ""
 msgstr[1] ""
 
+#: frontend/templates/cart-drawer.php:68
+msgid "Close cart"
+msgstr ""
+
+#: frontend/templates/cart-drawer.php:95
+msgid "Cart items"
+msgstr ""
+
+#: frontend/templates/cart-drawer.php:183
+#: includes/class-cartexa-assets.php:414
+msgid "Subtotal"
+msgstr ""
+
+#: frontend/templates/cart-drawer.php:198
 msgid "Including tax"
 msgstr ""
 
+#: frontend/templates/cart-drawer.php:199
 msgid "Excluding tax"
 msgstr ""
 
-#: includes/class-cartexa-ajax.php
+#: frontend/templates/cart-drawer.php:263
+#: includes/class-cartexa-assets.php:411
+msgid "Continue Shopping"
+msgstr ""
+
+#: frontend/templates/cart-item.php:92
+#: includes/class-cartexa-assets.php:415
+msgid "Out of Stock"
+msgstr ""
+
+#. translators: %s: product name
+#: frontend/templates/cart-item.php:113
+#, php-format
 msgid "Quantity for %s"
 msgstr ""
 
-#: admin/class-cartexa-admin-panel.php (Phase 4)
-msgid "General"
+#: frontend/templates/cart-item.php:123
+msgid "Decrease quantity"
 msgstr ""
 
-msgid "Display"
+#: frontend/templates/cart-item.php:135
+msgid "Quantity"
 msgstr ""
 
-msgid "Cart Icon"
+#: frontend/templates/cart-item.php:144
+msgid "Increase quantity"
 msgstr ""
 
-msgid "Advanced"
+#: frontend/templates/cart-item.php:169
+msgid "Save this item for later"
 msgstr ""
 
-msgid "Settings sections"
+#. translators: %s: product name
+#: frontend/templates/cart-item.php:196
+#, php-format
+msgid "Remove %s from cart"
 msgstr ""
 
-msgid "Drawer Settings"
+#: includes/class-cartexa-ajax.php:107
+msgid "Security check failed. Please refresh the page."
 msgstr ""
 
-msgid "Configure how the side cart drawer behaves."
+#: includes/class-cartexa-ajax.php:164
+msgid "Invalid cart item."
 msgstr ""
 
-msgid "Enable Drawer Cart"
+#: includes/class-cartexa-ajax.php:173
+msgid "Cart item not found."
 msgstr ""
 
-msgid "Replace the default WooCommerce cart redirect with a slide-in drawer."
+#: includes/class-cartexa-ajax.php:217
+msgid "Quantity update not allowed."
 msgstr ""
 
-msgid "Right (recommended)"
+#: includes/class-cartexa-ajax.php:225
+msgid "Could not update quantity. Please check stock availability."
 msgstr ""
 
-msgid "Slide (recommended)"
+#: includes/class-cartexa-ajax.php:249
+msgid "Invalid request."
 msgstr ""
 
-msgid "Which side of the screen the drawer slides in from."
+#: includes/class-cartexa-ajax.php:264
+msgid "Could not remove item. Please try again."
 msgstr ""
 
-msgid "Drawer Width"
+#: includes/class-cartexa-ajax.php:376
+msgid "This item can no longer be restored."
 msgstr ""
 
-msgid "Width of the cart drawer in pixels. Default: 420px."
+#: includes/class-cartexa-ajax.php:406
+msgid "This product cannot be added from here."
 msgstr ""
 
-msgid "Drawer Footer"
+#: includes/class-cartexa-ajax.php:417
+msgid "Could not add this product."
 msgstr ""
 
-msgid "Control what appears at the bottom of the cart drawer."
+#: includes/class-cartexa-ajax.php:436
+msgid "Please enter a coupon code."
 msgstr ""
 
-msgid "Display the running cart total before checkout."
+#. translators: %s: coupon code
+#: includes/class-cartexa-ajax.php:445
+#, php-format
+msgid "Coupon \"%s\" applied!"
 msgstr ""
 
-msgid "Show Tax Note"
+#: includes/class-cartexa-ajax.php:457
+msgid "Invalid coupon code."
 msgstr ""
 
-msgid "Show \"Including/Excluding tax\" note under subtotal."
+#: includes/class-cartexa-ajax.php:471
+msgid "No coupon specified."
 msgstr ""
 
-msgid "Primary CTA button that takes the customer to checkout."
+#. translators: %s: coupon code
+#: includes/class-cartexa-ajax.php:480
+#, php-format
+msgid "Coupon \"%s\" removed."
 msgstr ""
 
-msgid "Secondary button linking to the full cart page."
+#: includes/class-cartexa-assets.php:408
+msgid "Removing…"
 msgstr ""
 
-msgid "Text link that closes the drawer."
+#: includes/class-cartexa-assets.php:409
+msgid "Updating…"
 msgstr ""
 
-msgid "Animated badge showing item count on the cart icon."
+#: includes/class-cartexa-assets.php:416
+msgid "Applying…"
 msgstr ""
 
-msgid "Button Labels"
+#: includes/class-cartexa-assets.php:417
+msgid "Adding…"
 msgstr ""
 
-msgid "Customize the call-to-action button text. Leave blank to use defaults."
+#: includes/class-cartexa-assets.php:418
+msgid "Added!"
 msgstr ""
 
-msgid "Checkout Button Label"
+#: includes/class-cartexa-assets.php:419
+msgid "Select Options"
 msgstr ""
 
-msgid "View Cart Button Label"
+#: includes/class-cartexa-assets.php:420
+msgid "Connection error. Please try again."
 msgstr ""
 
-msgid "Default: \"Checkout\""
+#: includes/class-cartexa-assets.php:421
+msgid "Something went wrong. Please refresh the page."
 msgstr ""
 
-msgid "Default: \"View Cart\""
+#: includes/class-cartexa-assets.php:456
+msgid "Undo"
 msgstr ""
 
-msgid "What the customer sees when they open the drawer with no items."
+#: includes/class-cartexa-assets.php:457
+msgid "Removed:"
 msgstr ""
 
-msgid "Leave blank for default message."
+#: includes/class-cartexa-assets.php:466
+msgid "Added to cart"
 msgstr ""
 
-msgid "Leave blank to use \"Start Shopping\"."
+#: includes/class-cartexa-assets.php:480
+msgid "Remove coupon"
 msgstr ""
 
-msgid "Defaults to your Shop page if left blank."
+#: includes/class-cartexa-assets.php:481
+msgid "You save"
 msgstr ""
 
-msgid "Performance"
+#: includes/class-cartexa-assets.php:543
+msgid "Exporting…"
 msgstr ""
 
-msgid "Developer Tools"
+#: includes/class-cartexa-assets.php:545
+msgid "Importing…"
 msgstr ""
 
-msgid "System Information"
+#: includes/class-cartexa-assets.php:547
+msgid "✓ Settings imported successfully. Reloading…"
 msgstr ""
 
-msgid "Cartexa Version"
+#: includes/class-cartexa-assets.php:548
+msgid "Import failed. Please check the file format."
 msgstr ""
 
-msgid "WordPress Version"
+#: includes/class-cartexa-assets.php:549
+msgid "Invalid JSON file."
 msgstr ""
 
-msgid "WooCommerce Version"
+#: includes/class-cartexa-core.php:55
+msgid "Cloning is forbidden."
 msgstr ""
 
-msgid "PHP Version"
+#: includes/class-cartexa-core.php:59
+msgid "Unserializing is forbidden."
 msgstr ""
 
-msgid "Active Theme"
-msgstr ""
-
-msgid "HPOS Active"
-msgstr ""
-
-msgid "Template Override"
-msgstr ""
-
-msgid "Yes"
-msgstr ""
-
-msgid "No"
-msgstr ""
-
-msgid "Active"
-msgstr ""
-
-msgid "None"
-msgstr ""
-
-msgid "Live Preview"
-msgstr ""
-
-msgid "Real-time"
-msgstr ""
-
-msgid "Preview updates as you change settings. Save to apply on your store."
-msgstr ""
-
-msgid "Click the cart icon to toggle preview"
-msgstr ""
+#. translators: %d: cart item count
+#: includes/class-cartexa-shortcodes.php:101
+#, php-format
+msgid "%d item in cart"
+msgid_plural "%d items in cart"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Close"
+#: includes/class-cartexa-widget.php:44
+msgid "Cartexa Cart Icon"
 msgstr ""
 
-msgid "Cart Icon Style"
+#: includes/class-cartexa-widget.php:46
+msgid "Display the Cartexa cart icon with a live item count badge. Opens the slide-in cart drawer on click."
 msgstr ""
 
-msgid "Configure the cart icon used in your header and widget areas."
+#: includes/class-cartexa-widget.php:127
+msgid "Title (optional):"
 msgstr ""
 
-msgid "Enable Cart Icon"
+#: includes/class-cartexa-widget.php:141
+msgid "Icon Style:"
 msgstr ""
 
-msgid "Show the cart icon trigger. Required for [cartexa_cart_icon] shortcode and widget."
+#: includes/class-cartexa-widget.php:152
+msgid "Shopping Trolley"
 msgstr ""
 
-msgid "Icon Style"
+#: includes/class-cartexa-widget.php:173
+msgid "Show text label next to icon"
 msgstr ""
 
-msgid "Bag"
+#: includes/class-cartexa-widget.php:180
+msgid "Label text:"
 msgstr ""
 
-msgid "Basket"
+#: includes/modules/class-cartexa-module-cross-sells.php:162
+msgid "Previous products"
 msgstr ""
 
-msgid "Trolley"
+#: includes/modules/class-cartexa-module-cross-sells.php:165
+msgid "Next products"
 msgstr ""
 
-msgid "Icon Size"
+#. translators: %s: product name
+#: includes/modules/class-cartexa-module-cross-sells.php:187
+#, php-format
+msgid "Add %s to cart"
 msgstr ""
 
-msgid "Size of the cart icon SVG in pixels."
+#. translators: %s: product name
+#: includes/modules/class-cartexa-module-cross-sells.php:188
+msgid "Add"
 msgstr ""
 
-msgid "Accent Color"
+#: includes/modules/class-cartexa-module-cross-sells.php:191
+msgid "Select options"
 msgstr ""
 
-msgid "Used for badge, checkout button, and interactive elements."
+#: includes/modules/class-cartexa-module-floating-cart.php:85
+msgid "Floating cart"
 msgstr ""
 
-msgid "Hex color code"
-msgstr ""
-
-msgid "Reset to default"
-msgstr ""
-
-msgid "Color presets"
-msgstr ""
-
-msgid "Cartexa Violet"
-msgstr ""
+#. translators: %d: cart item count
+#: includes/modules/class-cartexa-module-floating-cart.php:93
+#, php-format
+msgid "Open cart, %d item"
+msgid_plural "Open cart, %d items"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Add to Header"
-msgstr ""
+#. translators: %d: cart item count
+#: includes/modules/class-cartexa-module-nav-menu.php:108
+#, php-format
+msgid "Cart — %d item"
+msgid_plural "Cart — %d items"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Shortcode — paste anywhere:"
+#: includes/modules/class-cartexa-module-save-for-later.php:114
+msgid "Invalid item."
 msgstr ""
 
-msgid "Copy"
+#: includes/modules/class-cartexa-module-save-for-later.php:119
+msgid "Item not found in cart."
 msgstr ""
 
-msgid "Or use the Cartexa Cart Icon widget in Appearance → Widgets."
+#: includes/modules/class-cartexa-module-save-for-later.php:155
+msgid "Saved item not found."
 msgstr ""
 
-msgid "Load Assets on All Pages"
+#: includes/modules/class-cartexa-module-save-for-later.php:167
+msgid "Could not restore item — it may be out of stock."
 msgstr ""
 
-msgid "By default, Cartexa loads assets only on WooCommerce-related pages. Enable this if your cart icon appears on pages like blog posts or landing pages that Cartexa doesn't detect automatically."
+#: includes/modules/class-cartexa-module-save-for-later.php:213
+msgid "Remove"
 msgstr ""
 
-msgid "Logs all AJAX requests and responses to the browser console. Always disable in production."
+#: includes/modules/class-cartexa-module-save-for-later.php:219
+msgid "Saved for later"
 msgstr ""
 
-msgid "Cartexa – Cart Suite"
+#: includes/modules/class-cartexa-module-save-for-later.php:223
+msgid "Saved for Later"
 msgstr ""
 
-msgid "Get Cartexa Pro →"
+#: includes/modules/class-cartexa-module-save-for-later.php:271
+msgid "Move to cart"
 msgstr ""
 
-msgid "Drive more revenue with powerful conversion features:"
+#: includes/modules/class-cartexa-module-save-for-later.php:279
+msgid "Remove saved item"
 msgstr ""
 
-msgid "Cart Upsells & Cross-sells"
+#. translators: %d: stock quantity
+#: includes/modules/class-cartexa-module-scarcity.php:93
+#, php-format
+msgid "Only %d left in stock!"
 msgstr ""
 
-msgid "Urgency Countdown Timer"
+#: includes/modules/class-cartexa-module-shipping-bar.php:83
+msgid "Free shipping progress"
 msgstr ""
 
-msgid "5+ Premium Themes"
+#. translators: %s: formatted currency amount
+#: includes/modules/class-cartexa-module-shipping-bar.php:181
+#, php-format
+msgid "Add %s more to get <strong>free shipping!</strong>"
 msgstr ""
 
-msgid "Quick Links"
+#: includes/modules/class-cartexa-module-shipping-bar.php:186
+msgid "🎉 You've unlocked <strong>free shipping!</strong>"
 msgstr ""
 
-msgid "Rate Cartexa ⭐"
+#: includes/modules/class-cartexa-module-trust-badges.php:72
+msgid "Trust and security badges"
 msgstr ""
 
-msgid "Save Settings"
+#: includes/modules/class-cartexa-module-trust-badges.php:103
+msgid "Secure Checkout"
 msgstr ""
 
-msgid "Settings saved!"
+#: includes/modules/class-cartexa-module-trust-badges.php:111
+msgid "Easy Returns"
 msgstr ""
 
-#: includes/class-cartexa-assets.php (Phase 4)
-msgid "Including tax"
+#: includes/modules/class-cartexa-module-trust-badges.php:119
+msgid "Fast Shipping"
 msgstr ""
 
-msgid "Excluding tax"
+#: includes/modules/class-cartexa-module-trust-badges.php:127
+msgid "24/7 Support"
 msgstr ""

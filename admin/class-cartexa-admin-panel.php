@@ -59,34 +59,30 @@ class Panel {
 			array(
 				'group' => __( 'Cart', 'cartexa-smart-cart-for-woocommerce' ),
 				'items' => array(
-					'side-cart'   => array( 'label' => __( 'Side Cart',        'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'cart' ),
-					'floating'    => array( 'label' => __( 'Floating Cart',     'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'floating' ),
+					'side-cart' => array( 'label' => __( 'Side Cart',     'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'cart' ),
+					'floating'  => array( 'label' => __( 'Floating Cart', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'floating' ),
+					'style'     => array( 'label' => __( 'Style & Layout', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'style' ),
 				),
 			),
 			array(
 				'group' => __( 'Conversion', 'cartexa-smart-cart-for-woocommerce' ),
 				'items' => array(
-					'shipping-bar'   => array( 'label' => __( 'Shipping Bar',   'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'shipping' ),
-					'coupon-box'     => array( 'label' => __( 'Coupon Box',     'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'coupon' ),
-					'save-for-later' => array( 'label' => __( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'save' ),
-					'trust'          => array( 'label' => __( 'Trust Badges',   'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'trust' ),
-					'scarcity'       => array( 'label' => __( 'Stock Scarcity', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'scarcity' ),
+					'modules'   => array( 'label' => __( 'Sales Modules', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'cross' ),
 				),
 			),
 			array(
 				'group' => __( 'Settings', 'cartexa-smart-cart-for-woocommerce' ),
 				'items' => array(
-					'display'   => array( 'label' => __( 'Display',    'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'display' ),
-					'icon-tab'  => array( 'label' => __( 'Cart Icon',  'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'icon' ),
-					'nav-menu'  => array( 'label' => __( 'Nav Menu',   'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'nav' ),
-					'toast-tab' => array( 'label' => __( 'Toasts',     'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'toast' ),
-					'undo-tab'  => array( 'label' => __( 'Undo Remove','cartexa-smart-cart-for-woocommerce' ), 'icon' => 'undo' ),
-					'advanced'  => array( 'label' => __( 'Advanced',   'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'advanced' ),
-					'export-import' => array( 'label' => __( 'Export / Import', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'export' ),
+					'triggers'      => array( 'label' => __( 'Cart Icons',       'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'icon' ),
+					'notifications' => array( 'label' => __( 'Notifications',    'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'toast' ),
+					'tools'         => array( 'label' => __( 'Advanced & Tools', 'cartexa-smart-cart-for-woocommerce' ), 'icon' => 'advanced' ),
 				),
 			),
 		);
 	}
+
+	/** @var string[] Setting keys rendered in the current section (posted as __keys). */
+	private array $rendered_keys = array();
 
 	/** @var Panel|null */
 	private static ?Panel $instance = null;
@@ -142,18 +138,66 @@ class Panel {
 		);
 	}
 
+	/**
+	 * Old (pre-menu-redesign) section keys => [ new section, sub-tab / module ].
+	 * Keeps bookmarked or documented links such as ?section=nav-menu working.
+	 *
+	 * @return array<string, array{0:string,1:string}>
+	 */
+	private function get_legacy_sections(): array {
+		return array(
+			'nav-menu'       => array( 'triggers', 'menu' ),
+			'shipping-bar'   => array( 'modules', 'shipping-bar' ),
+			'cross-sells'    => array( 'modules', 'cross-sells' ),
+			'coupon-box'     => array( 'modules', 'coupon-box' ),
+			'save-for-later' => array( 'modules', 'save-for-later' ),
+			'trust'          => array( 'modules', 'trust' ),
+			'scarcity'       => array( 'modules', 'scarcity' ),
+			'display'        => array( 'side-cart', 'display' ),
+			'icon-tab'       => array( 'style', 'icon' ),
+			'toast-tab'      => array( 'notifications', '' ),
+			'undo-tab'       => array( 'notifications', '' ),
+			'advanced'       => array( 'tools', 'advanced' ),
+			'export-import'  => array( 'tools', 'backup' ),
+		);
+	}
+
+	/**
+	 * Sub-tab (or module) that should be open on load, from ?tab= or a legacy link.
+	 *
+	 * @var string
+	 */
+	private string $initial_tab = '';
+
 	private function get_active_section(): string {
-		// Admin navigation — read-only tab parameter, no state change.
+		// Admin navigation — read-only parameters, no state change.
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
-		$section = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : 'side-cart';
+		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : 'side-cart';
+		$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 		// phpcs:enable
-		$all     = array();
+
+		$legacy = $this->get_legacy_sections();
+		if ( isset( $legacy[ $section ] ) ) {
+			list( $section, $legacy_tab ) = $legacy[ $section ];
+			if ( '' === $tab ) {
+				$tab = $legacy_tab;
+			}
+		}
+
+		$all = array();
 		foreach ( $this->get_nav() as $group ) {
 			foreach ( $group['items'] as $key => $item ) {
 				$all[] = $key;
 			}
 		}
-		return in_array( $section, $all, true ) ? $section : 'side-cart';
+
+		if ( ! in_array( $section, $all, true ) ) {
+			$section = 'side-cart';
+			$tab     = '';
+		}
+
+		$this->initial_tab = $tab;
+		return $section;
 	}
 
 	// ─── Page Render ──────────────────────────────────────────────
@@ -184,7 +228,7 @@ class Panel {
 						</div>
 						<div class="cartexa-sidebar__brand-text">
 							<span class="cartexa-sidebar__brand-name">Cartexa</span>
-							<span class="cartexa-sidebar__brand-version">v1.0.0</span>
+							<span class="cartexa-sidebar__brand-version">v<?php echo esc_html( CARTEXA_VERSION ); ?></span>
 						</div>
 					</div>
 
@@ -226,6 +270,14 @@ class Panel {
 								<?php echo esc_html( $this->get_section_subtitle( $active ) ); ?>
 							</p>
 						</div>
+
+						<!-- Save (submits the settings form below via the form attribute) -->
+						<div class="cartexa-savebar">
+							<span class="cartexa-save-status" aria-live="polite"></span>
+							<button type="submit" form="cartexa-settings-form" class="button button-primary cartexa-save-btn">
+								<?php esc_html_e( 'Save Changes', 'cartexa-smart-cart-for-woocommerce' ); ?>
+							</button>
+						</div>
 					</div>
 
 					<!-- Notices -->
@@ -245,19 +297,8 @@ class Panel {
 						<input type="hidden" name="cartexa_active_section" value="<?php echo esc_attr( $active ); ?>">
 
 						<?php $this->render_section( $active ); ?>
+						<input type="hidden" name="<?php echo esc_attr( Settings::OPTION_KEY ); ?>[__keys]" value="<?php echo esc_attr( implode( ',', array_unique( $this->rendered_keys ) ) ); ?>">
 
-						<!-- Sticky Save Footer -->
-						<div class="cartexa-save-footer">
-							<div class="cartexa-save-footer__inner">
-								<span class="cartexa-save-status" aria-live="polite"></span>
-								<?php submit_button(
-									esc_html__( 'Save Changes', 'cartexa-smart-cart-for-woocommerce' ),
-									'primary cartexa-save-btn',
-									'submit',
-									false
-								); ?>
-							</div>
-						</div>
 
 					</form>
 
@@ -272,60 +313,39 @@ class Panel {
 
 	private function render_section( string $key ): void {
 		match ( $key ) {
-			'side-cart'       => $this->section_side_cart(),
-			'floating'        => $this->section_floating_cart(),
-			'shipping-bar'    => $this->section_shipping_bar(),
-			'coupon-box'      => $this->section_coupon_box(),
-			'save-for-later'  => $this->section_save_for_later(),
-			'trust'           => $this->section_trust_badges(),
-			'scarcity'        => $this->section_scarcity(),
-			'display'         => $this->section_display(),
-			'icon-tab'        => $this->section_icon(),
-			'advanced'        => $this->section_advanced(),
-			'export-import'   => $this->section_export_import(),
-			'nav-menu'        => $this->section_nav_menu(),
-			'toast-tab'       => $this->section_toast(),
-			'undo-tab'        => $this->section_undo_remove(),
-			default           => $this->section_side_cart(),
+			'side-cart'     => $this->page_side_cart(),
+			'floating'      => $this->section_floating_cart(),
+			'style'         => $this->page_style(),
+			'modules'       => $this->section_modules(),
+			'triggers'      => $this->page_triggers(),
+			'notifications' => $this->section_notifications(),
+			'tools'         => $this->page_tools(),
+			default         => $this->page_side_cart(),
 		};
 	}
 
 	private function get_section_title( string $key ): string {
 		$titles = array(
-			'side-cart'       => __( 'Side Cart',                  'cartexa-smart-cart-for-woocommerce' ),
-			'floating'        => __( 'Floating Cart',              'cartexa-smart-cart-for-woocommerce' ),
-			'shipping-bar'    => __( 'Free Shipping Bar',  'cartexa-smart-cart-for-woocommerce' ),
-			'coupon-box'      => __( 'Coupon Box',         'cartexa-smart-cart-for-woocommerce' ),
-			'save-for-later'  => __( 'Save for Later',     'cartexa-smart-cart-for-woocommerce' ),
-			'trust'           => __( 'Trust Badges',       'cartexa-smart-cart-for-woocommerce' ),
-			'scarcity'        => __( 'Stock Scarcity Messages',    'cartexa-smart-cart-for-woocommerce' ),
-			'display'         => __( 'Display Settings',           'cartexa-smart-cart-for-woocommerce' ),
-			'icon-tab'        => __( 'Cart Icon',                  'cartexa-smart-cart-for-woocommerce' ),
-			'advanced'        => __( 'Advanced',                   'cartexa-smart-cart-for-woocommerce' ),
-			'export-import'   => __( 'Export / Import Settings',  'cartexa-smart-cart-for-woocommerce' ),
-			'nav-menu'        => __( 'Nav Menu Cart Icon',         'cartexa-smart-cart-for-woocommerce' ),
-			'toast-tab'       => __( 'Toast Notifications',        'cartexa-smart-cart-for-woocommerce' ),
-			'undo-tab'        => __( 'Undo Remove Item',           'cartexa-smart-cart-for-woocommerce' ),
+			'side-cart'     => __( 'Side Cart',        'cartexa-smart-cart-for-woocommerce' ),
+			'floating'      => __( 'Floating Cart',    'cartexa-smart-cart-for-woocommerce' ),
+			'style'         => __( 'Style & Layout',   'cartexa-smart-cart-for-woocommerce' ),
+			'modules'       => __( 'Sales Modules',    'cartexa-smart-cart-for-woocommerce' ),
+			'triggers'      => __( 'Cart Icons',       'cartexa-smart-cart-for-woocommerce' ),
+			'notifications' => __( 'Notifications',    'cartexa-smart-cart-for-woocommerce' ),
+			'tools'         => __( 'Advanced & Tools', 'cartexa-smart-cart-for-woocommerce' ),
 		);
 		return $titles[ $key ] ?? __( 'Settings', 'cartexa-smart-cart-for-woocommerce' );
 	}
 
 	private function get_section_subtitle( string $key ): string {
 		$subs = array(
-			'side-cart'       => __( 'Configure the slide-in AJAX cart drawer.', 'cartexa-smart-cart-for-woocommerce' ),
-			'floating'        => __( 'A persistent floating button that opens the cart.', 'cartexa-smart-cart-for-woocommerce' ),
-			'shipping-bar'    => __( 'Show progress toward free shipping inside the drawer.', 'cartexa-smart-cart-for-woocommerce' ),
-			'coupon-box'      => __( 'Let customers apply coupon codes inside the drawer.', 'cartexa-smart-cart-for-woocommerce' ),
-			'save-for-later'  => __( 'Allow shoppers to save items and restore them anytime.', 'cartexa-smart-cart-for-woocommerce' ),
-			'trust'           => __( 'Reassurance badges to reduce checkout hesitation.', 'cartexa-smart-cart-for-woocommerce' ),
-			'scarcity'        => __( 'Show low-stock warnings to create urgency.', 'cartexa-smart-cart-for-woocommerce' ),
-			'display'         => __( 'Control what shows inside the cart drawer footer.', 'cartexa-smart-cart-for-woocommerce' ),
-			'icon-tab'        => __( 'Style and color of the cart icon trigger.', 'cartexa-smart-cart-for-woocommerce' ),
-			'advanced'        => __( 'Performance, debug, and developer options.', 'cartexa-smart-cart-for-woocommerce' ),
-			'export-import'   => __( 'Backup, restore, and copy settings between sites.', 'cartexa-smart-cart-for-woocommerce' ),
-			'nav-menu'        => __( 'Automatically add the cart icon to your navigation menu.', 'cartexa-smart-cart-for-woocommerce' ),
-			'toast-tab'       => __( 'Non-blocking "Added to cart!" notifications.', 'cartexa-smart-cart-for-woocommerce' ),
-			'undo-tab'        => __( 'Let customers undo accidental item removal.', 'cartexa-smart-cart-for-woocommerce' ),
+			'side-cart'     => __( 'Behaviour, display and button labels of the slide-in cart.', 'cartexa-smart-cart-for-woocommerce' ),
+			'floating'      => __( 'A persistent floating button that opens the cart.', 'cartexa-smart-cart-for-woocommerce' ),
+			'style'         => __( 'Drawer layout, colours and cart icon style.', 'cartexa-smart-cart-for-woocommerce' ),
+			'modules'       => __( 'Switch features on or off here. Click a card to open its settings.', 'cartexa-smart-cart-for-woocommerce' ),
+			'triggers'      => __( 'Add the cart icon to your menu, widgets and block-theme templates.', 'cartexa-smart-cart-for-woocommerce' ),
+			'notifications' => __( 'Feedback shown after a cart action.', 'cartexa-smart-cart-for-woocommerce' ),
+			'tools'         => __( 'Performance, debugging and backups.', 'cartexa-smart-cart-for-woocommerce' ),
 		);
 		return $subs[ $key ] ?? '';
 	}
@@ -357,18 +377,8 @@ class Panel {
 				?>
 			</div>
 
-			<div class="cartexa-card">
-				<div class="cartexa-card__head">
-					<h2><?php esc_html_e( 'Free Shipping Bar', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
-				</div>
-				<?php
-				$this->row_toggle( 'enable_shipping_bar',       __( 'Enable shipping bar',       'cartexa-smart-cart-for-woocommerce' ) );
-				$this->row_text(   'shipping_threshold',        __( 'Manual threshold (optional)', 'cartexa-smart-cart-for-woocommerce' ), '0', __( 'Leave at 0 to auto-detect from your WooCommerce free shipping method.', 'cartexa-smart-cart-for-woocommerce' ) );
-				$this->row_text(   'shipping_bar_msg_progress', __( 'Message before threshold',   'cartexa-smart-cart-for-woocommerce' ), __( 'Spend {amount} more for free shipping!', 'cartexa-smart-cart-for-woocommerce' ) );
-				$this->row_text(   'shipping_bar_msg_reached',  __( 'Message after threshold',    'cartexa-smart-cart-for-woocommerce' ), __( '🎉 You\'ve unlocked free shipping!', 'cartexa-smart-cart-for-woocommerce' ) );
-				$this->row_color(  'shipping_bar_color',        __( 'Bar fill color',             'cartexa-smart-cart-for-woocommerce' ), '#10b981' );
-				?>
-			</div>
+		</div>
+		<?php
 	}
 
 	// ─── Section: Floating Cart ───────────────────────────────────
@@ -421,13 +431,128 @@ class Panel {
 		<?php
 	}
 
+	// ─── Section: Style & Layout (v1.0.2) ────────────────────────────────
+
+	private function section_style(): void {
+		?>
+		<div class="cartexa-section">
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
+					<h2><?php esc_html_e( 'Layout', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<?php
+				$this->row_select(
+					'drawer_layout',
+					__( 'Cart layout', 'cartexa-smart-cart-for-woocommerce' ),
+					array(
+						'side'  => __( 'Side drawer (slides in from the edge)', 'cartexa-smart-cart-for-woocommerce' ),
+						'popup' => __( 'Centered popup', 'cartexa-smart-cart-for-woocommerce' ),
+					),
+					__( 'The popup layout opens the same cart in the middle of the screen.', 'cartexa-smart-cart-for-woocommerce' )
+				);
+				$this->row_toggle(
+					'mobile_full_width',
+					__( 'Full width on mobile', 'cartexa-smart-cart-for-woocommerce' ),
+					__( 'Use the whole screen width on phones.', 'cartexa-smart-cart-for-woocommerce' )
+				);
+				?>
+			</div>
+
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
+					<h2><?php esc_html_e( 'Appearance', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<?php
+				$this->row_color( 'accent_color', __( 'Accent colour', 'cartexa-smart-cart-for-woocommerce' ), '#7c3aed', true );
+				$this->row_range( 'style_drawer_radius', __( 'Corner radius', 'cartexa-smart-cart-for-woocommerce' ), 0, 28, 2, 'px' );
+				$this->row_select(
+					'style_btn_shape',
+					__( 'Button shape', 'cartexa-smart-cart-for-woocommerce' ),
+					array(
+						'pill'    => __( 'Pill', 'cartexa-smart-cart-for-woocommerce' ),
+						'rounded' => __( 'Rounded', 'cartexa-smart-cart-for-woocommerce' ),
+						'square'  => __( 'Square', 'cartexa-smart-cart-for-woocommerce' ),
+					)
+				);
+				$this->row_select(
+					'style_shadow',
+					__( 'Shadow', 'cartexa-smart-cart-for-woocommerce' ),
+					array(
+						'soft'   => __( 'Soft', 'cartexa-smart-cart-for-woocommerce' ),
+						'strong' => __( 'Strong', 'cartexa-smart-cart-for-woocommerce' ),
+						'none'   => __( 'None', 'cartexa-smart-cart-for-woocommerce' ),
+					)
+				);
+				$this->row_select(
+					'style_font',
+					__( 'Font', 'cartexa-smart-cart-for-woocommerce' ),
+					array(
+						'system' => __( 'System font', 'cartexa-smart-cart-for-woocommerce' ),
+						'theme'  => __( 'Inherit from my theme', 'cartexa-smart-cart-for-woocommerce' ),
+					)
+				);
+				?>
+			</div>
+
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
+					<h2><?php esc_html_e( 'Live preview', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<div class="cartexa-preview" id="cartexa-style-preview" data-layout="side">
+					<div class="cartexa-preview__stage">
+						<div class="cartexa-preview__panel">
+							<div class="cartexa-preview__head">
+								<strong><?php esc_html_e( 'Your cart', 'cartexa-smart-cart-for-woocommerce' ); ?></strong>
+								<span class="cartexa-preview__count">2</span>
+							</div>
+							<div class="cartexa-preview__item">
+								<span class="cartexa-preview__thumb"></span>
+								<span class="cartexa-preview__meta"><b><?php esc_html_e( 'Sample product', 'cartexa-smart-cart-for-woocommerce' ); ?></b><small>$29.00</small></span>
+							</div>
+							<span class="cartexa-preview__btn"><?php esc_html_e( 'Checkout', 'cartexa-smart-cart-for-woocommerce' ); ?></span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	// ─── Section: Cross-sell Slider (v1.0.2) ─────────────────────────────
+
+	private function section_cross_sells(): void {
+		?>
+		<div class="cartexa-section">
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
+					<h2><?php esc_html_e( 'Cross-sell Slider', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<?php
+				$this->row_toggle(
+					'enable_cross_sells',
+					__( 'Enable cross-sell slider', 'cartexa-smart-cart-for-woocommerce' ),
+					__( 'Shows the cross-sells you set on your products (Product data → Linked products), then upsells.', 'cartexa-smart-cart-for-woocommerce' )
+				);
+				$this->row_text( 'cross_sells_title', __( 'Section title', 'cartexa-smart-cart-for-woocommerce' ), __( 'You may also like', 'cartexa-smart-cart-for-woocommerce' ) );
+				$this->row_range( 'cross_sells_limit', __( 'Products to show', 'cartexa-smart-cart-for-woocommerce' ), 1, 8, 1 );
+				$this->row_toggle(
+					'cross_sells_fallback',
+					__( 'Fall back to related products', 'cartexa-smart-cart-for-woocommerce' ),
+					__( 'When your cart items have no cross-sells or upsells, suggest related products instead.', 'cartexa-smart-cart-for-woocommerce' )
+				);
+				?>
+			</div>
+		</div>
+		<?php
+	}
+
 	// ─── Section: Coupon Box (v1.0.1) ──────────────────────────────────
 
 	private function section_coupon_box(): void {
 		?>
-		<div class="cartly-section">
-			<div class="cartly-card">
-				<div class="cartly-card__head">
+		<div class="cartexa-section">
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
 					<h2><?php esc_html_e( 'Coupon Box', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
 				</div>
 				<?php
@@ -444,9 +569,9 @@ class Panel {
 
 	private function section_save_for_later(): void {
 		?>
-		<div class="cartly-section">
-			<div class="cartly-card">
-				<div class="cartly-card__head">
+		<div class="cartexa-section">
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
 					<h2><?php esc_html_e( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
 				</div>
 				<?php
@@ -522,7 +647,7 @@ class Panel {
 
 	// ─── Section: Display ─────────────────────────────────────────
 
-	private function section_display(): void {
+	private function section_display_footer(): void {
 		?>
 		<div class="cartexa-section">
 			<div class="cartexa-card">
@@ -538,6 +663,13 @@ class Panel {
 				$this->row_toggle( 'show_item_count_badge',  __( 'Show item count badge',      'cartexa-smart-cart-for-woocommerce' ) );
 				?>
 			</div>
+		</div>
+		<?php
+	}
+
+	private function section_display_labels(): void {
+		?>
+		<div class="cartexa-section">
 			<div class="cartexa-card">
 				<div class="cartexa-card__head">
 					<h2><?php esc_html_e( 'Button Labels', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
@@ -547,6 +679,13 @@ class Panel {
 				$this->row_text( 'view_cart_btn_text', __( 'View Cart button', 'cartexa-smart-cart-for-woocommerce' ), __( 'View Cart', 'cartexa-smart-cart-for-woocommerce' ), __( 'Leave blank for default.', 'cartexa-smart-cart-for-woocommerce' ) );
 				?>
 			</div>
+		</div>
+		<?php
+	}
+
+	private function section_display_empty(): void {
+		?>
+		<div class="cartexa-section">
 			<div class="cartexa-card">
 				<div class="cartexa-card__head">
 					<h2><?php esc_html_e( 'Empty Cart State', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
@@ -565,7 +704,6 @@ class Panel {
 
 	private function section_icon(): void {
 		$current_icon  = Settings::fetch( 'cart_icon_style', 'bag' );
-		$current_color = Settings::fetch( 'accent_color', '#7c3aed' );
 		?>
 		<div class="cartexa-section">
 			<div class="cartexa-card">
@@ -603,46 +741,6 @@ class Panel {
 					</div>
 
 					<?php $this->row_range( 'cart_icon_size', __( 'Icon size', 'cartexa-smart-cart-for-woocommerce' ), 16, 40, 2, 'px' ); ?>
-
-					<!-- Color Picker -->
-					<div class="cartexa-row">
-						<div class="cartexa-row__label">
-							<label for="cartexa_field_accent_color"><?php esc_html_e( 'Accent color', 'cartexa-smart-cart-for-woocommerce' ); ?></label>
-							<p class="cartexa-row__desc"><?php esc_html_e( 'Badge, checkout button and interactive elements.', 'cartexa-smart-cart-for-woocommerce' ); ?></p>
-						</div>
-						<div class="cartexa-row__control">
-							<div class="cartexa-color-wrap">
-								<input type="color" id="cartexa_field_accent_color" name="<?php echo esc_attr( Settings::OPTION_KEY . '[accent_color]' ); ?>" value="<?php echo esc_attr( $current_color ); ?>" class="cartexa-color-input" data-preview="accentColor">
-								<input type="text" class="cartexa-color-hex" value="<?php echo esc_attr( $current_color ); ?>" maxlength="7" aria-label="<?php esc_attr_e( 'Hex color code', 'cartexa-smart-cart-for-woocommerce' ); ?>">
-								<button type="button" class="cartexa-color-reset" data-default="#7c3aed" aria-label="<?php esc_attr_e( 'Reset', 'cartexa-smart-cart-for-woocommerce' ); ?>">↺</button>
-							</div>
-							<div class="cartexa-color-presets">
-								<?php
-								$presets = array( '#7c3aed' => 'Violet', '#2563eb' => 'Blue', '#16a34a' => 'Green', '#dc2626' => 'Red', '#d97706' => 'Amber', '#0f172a' => 'Slate', '#db2777' => 'Pink', '#0891b2' => 'Cyan' );
-								foreach ( $presets as $hex => $name ) :
-								?>
-									<button type="button" class="cartexa-color-preset<?php echo strtolower( $current_color ) === strtolower( $hex ) ? ' is-active' : ''; ?>" data-color="<?php echo esc_attr( $hex ); ?>" style="background:<?php echo esc_attr( $hex ); ?>;" aria-label="<?php echo esc_attr( $name ); ?>" title="<?php echo esc_attr( $name ); ?>"></button>
-								<?php endforeach; ?>
-							</div>
-						</div>
-					</div>
-
-					<!-- Shortcode -->
-					<div class="cartexa-row cartexa-row--highlight">
-						<div class="cartexa-row__label">
-							<label><?php esc_html_e( 'Shortcode', 'cartexa-smart-cart-for-woocommerce' ); ?></label>
-						</div>
-						<div class="cartexa-row__control">
-							<div class="cartexa-shortcode-row">
-								<code class="cartexa-copy-code" data-copy="[cartexa_cart_icon]">[cartexa_cart_icon]</code>
-								<button type="button" class="cartexa-copy-btn" data-target="[cartexa_cart_icon]">
-									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="2"/></svg>
-									<?php esc_html_e( 'Copy', 'cartexa-smart-cart-for-woocommerce' ); ?>
-								</button>
-							</div>
-							<p class="cartexa-row__desc"><?php esc_html_e( 'Or use the Cartexa Cart Icon widget in Appearance → Widgets.', 'cartexa-smart-cart-for-woocommerce' ); ?></p>
-						</div>
-					</div>
 
 				</div>
 			</div>
@@ -696,9 +794,248 @@ class Panel {
 		<?php
 	}
 
+	// ─── Pages with sub-tabs / module cards (menu redesign) ───────
+
+	/**
+	 * Render a set of sub-tabs. Every panel is rendered inside the same form,
+	 * so all fields are saved together; the tabs only show/hide panels.
+	 *
+	 * @param string                                                          $label Accessible name of the tab list.
+	 * @param array<string, array{label:string, render:callable, nosave?:bool}> $tabs  Tab slug => definition.
+	 * @return void
+	 */
+	private function render_tabs( string $label, array $tabs ): void {
+		$slugs   = array_keys( $tabs );
+		$current = in_array( $this->initial_tab, $slugs, true ) ? $this->initial_tab : $slugs[0];
+		?>
+		<div class="cartexa-tabs-page">
+			<div class="cartexa-subtabs" role="tablist" aria-label="<?php echo esc_attr( $label ); ?>">
+				<?php foreach ( $tabs as $slug => $tab ) : ?>
+					<?php $is_current = $slug === $current; ?>
+					<button
+						type="button"
+						role="tab"
+						class="cartexa-subtabs__tab<?php echo $is_current ? ' is-active' : ''; ?>"
+						id="cartexa-tab-<?php echo esc_attr( $slug ); ?>"
+						aria-controls="cartexa-panel-<?php echo esc_attr( $slug ); ?>"
+						aria-selected="<?php echo $is_current ? 'true' : 'false'; ?>"
+						tabindex="<?php echo $is_current ? '0' : '-1'; ?>"
+						data-tab="<?php echo esc_attr( $slug ); ?>"
+						<?php echo ! empty( $tab['nosave'] ) ? 'data-nosave="1"' : ''; ?>
+					><?php echo esc_html( $tab['label'] ); ?></button>
+				<?php endforeach; ?>
+			</div>
+
+			<?php foreach ( $tabs as $slug => $tab ) : ?>
+				<div
+					class="cartexa-subpanel"
+					role="tabpanel"
+					id="cartexa-panel-<?php echo esc_attr( $slug ); ?>"
+					aria-labelledby="cartexa-tab-<?php echo esc_attr( $slug ); ?>"
+					<?php echo $slug === $current ? '' : 'hidden'; ?>
+				>
+					<?php call_user_func( $tab['render'] ); ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	private function page_side_cart(): void {
+		$this->render_tabs(
+			__( 'Side cart settings', 'cartexa-smart-cart-for-woocommerce' ),
+			array(
+				'general' => array( 'label' => __( 'General', 'cartexa-smart-cart-for-woocommerce' ),       'render' => array( $this, 'section_side_cart' ) ),
+				'display' => array( 'label' => __( 'Display', 'cartexa-smart-cart-for-woocommerce' ),       'render' => array( $this, 'section_display_footer' ) ),
+				'labels'  => array( 'label' => __( 'Button labels', 'cartexa-smart-cart-for-woocommerce' ), 'render' => array( $this, 'section_display_labels' ) ),
+				'empty'   => array( 'label' => __( 'Empty cart', 'cartexa-smart-cart-for-woocommerce' ),    'render' => array( $this, 'section_display_empty' ) ),
+			)
+		);
+	}
+
+	private function page_style(): void {
+		$this->render_tabs(
+			__( 'Style settings', 'cartexa-smart-cart-for-woocommerce' ),
+			array(
+				'layout' => array( 'label' => __( 'Layout & colours', 'cartexa-smart-cart-for-woocommerce' ), 'render' => array( $this, 'section_style' ) ),
+				'icon'   => array( 'label' => __( 'Cart icon', 'cartexa-smart-cart-for-woocommerce' ),        'render' => array( $this, 'section_icon' ) ),
+			)
+		);
+	}
+
+	private function page_triggers(): void {
+		$this->render_tabs(
+			__( 'Cart icon settings', 'cartexa-smart-cart-for-woocommerce' ),
+			array(
+				'menu'     => array( 'label' => __( 'Menu icon', 'cartexa-smart-cart-for-woocommerce' ),       'render' => array( $this, 'section_nav_menu' ) ),
+				'shortcode' => array( 'label' => __( 'Shortcode & widget', 'cartexa-smart-cart-for-woocommerce' ),                  'render' => array( $this, 'section_shortcode_block' ) ),
+			)
+		);
+	}
+
+	private function page_tools(): void {
+		$this->render_tabs(
+			__( 'Advanced and tools', 'cartexa-smart-cart-for-woocommerce' ),
+			array(
+				'advanced' => array( 'label' => __( 'Advanced', 'cartexa-smart-cart-for-woocommerce' ),        'render' => array( $this, 'section_advanced' ) ),
+				'backup'   => array( 'label' => __( 'Export / Import', 'cartexa-smart-cart-for-woocommerce' ), 'render' => array( $this, 'section_export_import' ), 'nosave' => true ),
+			)
+		);
+	}
+
+	/**
+	 * Notifications page: toast + undo, stacked.
+	 */
+	private function section_notifications(): void {
+		?>
+		<div class="cartexa-stack">
+			<?php
+			$this->section_toast();
+			$this->section_undo_remove();
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Sales modules: a grid of cards (icon, description, on/off switch,
+	 * "Configure"). Configure swaps the grid for that module's settings.
+	 */
+	private function section_modules(): void {
+		$modules = array(
+			'shipping-bar'   => array( 'key' => 'enable_shipping_bar',   'icon' => 'shipping', 'title' => __( 'Free Shipping Bar', 'cartexa-smart-cart-for-woocommerce' ),       'desc' => __( 'Show progress toward free shipping inside the drawer.', 'cartexa-smart-cart-for-woocommerce' ),                         'render' => array( $this, 'section_shipping_bar' ) ),
+			'cross-sells'    => array( 'key' => 'enable_cross_sells',    'icon' => 'cross',    'title' => __( 'Cross-sell Slider', 'cartexa-smart-cart-for-woocommerce' ),       'desc' => __( 'Recommend products inside the cart and let shoppers add them in one click.', 'cartexa-smart-cart-for-woocommerce' ), 'render' => array( $this, 'section_cross_sells' ) ),
+			'coupon-box'     => array( 'key' => 'enable_coupon_box',     'icon' => 'coupon',   'title' => __( 'Coupon Box', 'cartexa-smart-cart-for-woocommerce' ),              'desc' => __( 'Let customers apply coupon codes inside the drawer.', 'cartexa-smart-cart-for-woocommerce' ),                            'render' => array( $this, 'section_coupon_box' ) ),
+			'save-for-later' => array( 'key' => 'enable_save_for_later', 'icon' => 'save',     'title' => __( 'Save for Later', 'cartexa-smart-cart-for-woocommerce' ),          'desc' => __( 'Allow shoppers to save items and restore them anytime.', 'cartexa-smart-cart-for-woocommerce' ),                         'render' => array( $this, 'section_save_for_later' ) ),
+			'trust'          => array( 'key' => 'enable_trust_badges',   'icon' => 'trust',    'title' => __( 'Trust Badges', 'cartexa-smart-cart-for-woocommerce' ),            'desc' => __( 'Reassurance badges to reduce checkout hesitation.', 'cartexa-smart-cart-for-woocommerce' ),                              'render' => array( $this, 'section_trust_badges' ) ),
+			'scarcity'       => array( 'key' => 'enable_scarcity',       'icon' => 'scarcity', 'title' => __( 'Stock Scarcity Messages', 'cartexa-smart-cart-for-woocommerce' ), 'desc' => __( 'Show low-stock warnings to create urgency.', 'cartexa-smart-cart-for-woocommerce' ),                                    'render' => array( $this, 'section_scarcity' ) ),
+		);
+
+		$open = array_key_exists( $this->initial_tab, $modules ) ? $this->initial_tab : '';
+		?>
+		<div class="cartexa-modules" data-open="<?php echo esc_attr( $open ); ?>">
+
+			<!-- Overview: one card per module -->
+			<div class="cartexa-modules__grid" <?php echo '' === $open ? '' : 'hidden'; ?>>
+				<?php foreach ( $modules as $slug => $module ) : ?>
+					<?php $is_on = Settings::fetch_bool( $module['key'] ); ?>
+					<div class="cartexa-modcard cartexa-modcard--<?php echo esc_attr( $slug ); ?><?php echo $is_on ? ' is-on' : ''; ?>">
+						<div class="cartexa-modcard__main">
+							<span class="cartexa-modcard__icon" aria-hidden="true"><?php echo $this->get_nav_icon( $module['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+							<div class="cartexa-modcard__text">
+								<h3 class="cartexa-modcard__title"><?php echo esc_html( $module['title'] ); ?></h3>
+								<p class="cartexa-modcard__desc"><?php echo esc_html( $module['desc'] ); ?></p>
+							</div>
+							<?php $this->module_switch( $module['key'], $module['title'], $is_on ); ?>
+						</div>
+						<div class="cartexa-modcard__foot">
+							<button type="button" class="cartexa-modcard__configure" data-open="<?php echo esc_attr( $slug ); ?>" aria-controls="cartexa-moddetail-<?php echo esc_attr( $slug ); ?>">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+								<?php
+								/* translators: %s: module name. */
+								echo esc_html( sprintf( __( 'Configure %s', 'cartexa-smart-cart-for-woocommerce' ), $module['title'] ) );
+								?>
+							</button>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<!-- Detail: one panel per module (all stay in the form so every field is saved) -->
+			<?php foreach ( $modules as $slug => $module ) : ?>
+				<?php $is_on = Settings::fetch_bool( $module['key'] ); ?>
+				<div class="cartexa-moddetail cartexa-modcard--<?php echo esc_attr( $slug ); ?>" id="cartexa-moddetail-<?php echo esc_attr( $slug ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" <?php echo $slug === $open ? '' : 'hidden'; ?>>
+					<div class="cartexa-moddetail__bar">
+						<button type="button" class="cartexa-moddetail__back">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<?php esc_html_e( 'All modules', 'cartexa-smart-cart-for-woocommerce' ); ?>
+						</button>
+						<span class="cartexa-moddetail__title">
+							<span class="cartexa-modcard__icon cartexa-modcard__icon--sm" aria-hidden="true"><?php echo $this->get_nav_icon( $module['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+							<?php echo esc_html( $module['title'] ); ?>
+						</span>
+						<?php $this->module_switch( $module['key'], $module['title'], $is_on ); ?>
+					</div>
+					<div class="cartexa-moddetail__body">
+						<?php call_user_func( $module['render'] ); ?>
+					</div>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Header on/off switch for a module. It drives the module's real checkbox
+	 * (kept in the form) so saving works exactly as before.
+	 */
+	private function module_switch( string $key, string $title, bool $is_on ): void {
+		?>
+		<label class="cartexa-toggle cartexa-modswitch">
+			<input
+				type="checkbox"
+				class="cartexa-mod__proxy"
+				data-target="cartexa_field_<?php echo esc_attr( $key ); ?>"
+				aria-label="<?php /* translators: %s: module name. */ echo esc_attr( sprintf( __( 'Enable %s', 'cartexa-smart-cart-for-woocommerce' ), $title ) ); ?>"
+				<?php checked( $is_on ); ?>
+			>
+			<span class="cartexa-toggle__track"><span class="cartexa-toggle__thumb"></span></span>
+		</label>
+		<?php
+	}
+
+	/**
+	 * Shortcode / widget (and, from 1.0.3, block-theme) information.
+	 */
+	private function section_shortcode_block(): void {
+		?>
+		<div class="cartexa-section">
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
+					<h2><?php esc_html_e( 'Shortcode & widget', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<div class="cartexa-card__body">
+					<div class="cartexa-row cartexa-row--highlight">
+						<div class="cartexa-row__label">
+							<label><?php esc_html_e( 'Shortcode', 'cartexa-smart-cart-for-woocommerce' ); ?></label>
+						</div>
+						<div class="cartexa-row__control">
+							<div class="cartexa-shortcode-row">
+								<code class="cartexa-copy-code" data-copy="[cartexa_cart_icon]">[cartexa_cart_icon]</code>
+								<button type="button" class="cartexa-copy-btn" data-target="[cartexa_cart_icon]">
+									<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" stroke="currentColor" stroke-width="2"/></svg>
+									<?php esc_html_e( 'Copy', 'cartexa-smart-cart-for-woocommerce' ); ?>
+								</button>
+							</div>
+							<p class="cartexa-row__desc"><?php esc_html_e( 'The cart icon must be enabled under Style & Layout → Cart icon.', 'cartexa-smart-cart-for-woocommerce' ); ?></p>
+						</div>
+					</div>
+					<?php $this->row_info( __( 'Widget', 'cartexa-smart-cart-for-woocommerce' ), __( 'Appearance → Widgets → "Cartexa Cart Icon".', 'cartexa-smart-cart-for-woocommerce' ) ); ?>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Read-only information row (no field).
+	 */
+	private function row_info( string $label, string $desc ): void {
+		?>
+		<div class="cartexa-row">
+			<div class="cartexa-row__label">
+				<span class="cartexa-row__name"><?php echo esc_html( $label ); ?></span>
+				<p class="cartexa-row__desc"><?php echo esc_html( $desc ); ?></p>
+			</div>
+		</div>
+		<?php
+	}
+
+
 	// ─── Reusable Field Renderers ─────────────────────────────────
 
 	private function row_toggle( string $key, string $label, string $desc = '' ): void {
+		$this->rendered_keys[] = $key;
 		$id    = 'cartexa_field_' . $key;
 		$name  = Settings::OPTION_KEY . '[' . $key . ']';
 		$value = Settings::fetch_bool( $key );
@@ -719,6 +1056,7 @@ class Panel {
 	}
 
 	private function row_select( string $key, string $label, array $opts, string $desc = '' ): void {
+		$this->rendered_keys[] = $key;
 		$id   = 'cartexa_field_' . $key;
 		$name = Settings::OPTION_KEY . '[' . $key . ']';
 		$cur  = Settings::fetch( $key );
@@ -740,6 +1078,7 @@ class Panel {
 	}
 
 	private function row_text( string $key, string $label, string $placeholder = '', string $desc = '' ): void {
+		$this->rendered_keys[] = $key;
 		$id   = 'cartexa_field_' . $key;
 		$name = Settings::OPTION_KEY . '[' . $key . ']';
 		$cur  = Settings::fetch( $key, '' );
@@ -757,6 +1096,7 @@ class Panel {
 	}
 
 	private function row_url( string $key, string $label, string $placeholder = '', string $desc = '' ): void {
+		$this->rendered_keys[] = $key;
 		$id   = 'cartexa_field_' . $key;
 		$name = Settings::OPTION_KEY . '[' . $key . ']';
 		$cur  = Settings::fetch( $key, '' );
@@ -774,6 +1114,7 @@ class Panel {
 	}
 
 	private function row_range( string $key, string $label, int $min, int $max, int $step, string $unit = '' ): void {
+		$this->rendered_keys[] = $key;
 		$id   = 'cartexa_field_' . $key;
 		$name = Settings::OPTION_KEY . '[' . $key . ']';
 		$cur  = (int) Settings::fetch( $key, (string) $min );
@@ -792,7 +1133,8 @@ class Panel {
 		<?php
 	}
 
-	private function row_color( string $key, string $label, string $default = '#7c3aed' ): void {
+	private function row_color( string $key, string $label, string $default = '#7c3aed', bool $presets = false ): void {
+		$this->rendered_keys[] = $key;
 		$id   = 'cartexa_field_' . $key;
 		$name = Settings::OPTION_KEY . '[' . $key . ']';
 		$cur  = Settings::fetch( $key, $default );
@@ -807,6 +1149,16 @@ class Panel {
 					<input type="text" class="cartexa-color-hex" value="<?php echo esc_attr( $cur ); ?>" maxlength="7" aria-label="<?php esc_attr_e( 'Hex color code', 'cartexa-smart-cart-for-woocommerce' ); ?>">
 					<button type="button" class="cartexa-color-reset" data-default="<?php echo esc_attr( $default ); ?>" aria-label="<?php esc_attr_e( 'Reset', 'cartexa-smart-cart-for-woocommerce' ); ?>">↺</button>
 				</div>
+				<?php if ( $presets ) : ?>
+					<div class="cartexa-color-presets">
+						<?php
+						$swatches = array( '#7c3aed' => 'Violet', '#2563eb' => 'Blue', '#16a34a' => 'Green', '#dc2626' => 'Red', '#d97706' => 'Amber', '#0f172a' => 'Slate', '#db2777' => 'Pink', '#0891b2' => 'Cyan' );
+						foreach ( $swatches as $hex => $swatch_name ) :
+							?>
+							<button type="button" class="cartexa-color-preset<?php echo strtolower( $cur ) === strtolower( $hex ) ? ' is-active' : ''; ?>" data-color="<?php echo esc_attr( $hex ); ?>" style="background:<?php echo esc_attr( $hex ); ?>;" aria-label="<?php echo esc_attr( $swatch_name ); ?>" title="<?php echo esc_attr( $swatch_name ); ?>"></button>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php
@@ -876,7 +1228,7 @@ class Panel {
 				<div class="cartexa-card__head"><h2><?php esc_html_e( 'Undo Remove Item', 'cartexa-smart-cart-for-woocommerce' ); ?></h2></div>
 				<?php
 				$this->row_toggle( 'enable_undo_remove', __( 'Enable undo remove', 'cartexa-smart-cart-for-woocommerce' ),
-					__( 'When a customer removes an item, show an "Undo" toast so they can restore it. Actual removal is delayed until the timer expires.', 'cartexa-smart-cart-for-woocommerce' ) );
+					__( 'When a customer removes an item, show an "Undo" toast so they can restore it.', 'cartexa-smart-cart-for-woocommerce' ) );
 				$this->row_range( 'undo_remove_duration', __( 'Undo window', 'cartexa-smart-cart-for-woocommerce' ), 3, 10, 1, 's' );
 				?>
 			</div>
@@ -889,9 +1241,9 @@ class Panel {
 	private function section_export_import(): void {
 		$nonce = wp_create_nonce( 'cartexa_export_import' );
 		?>
-		<div class="cartly-section">
-			<div class="cartly-card">
-				<div class="cartly-card__head">
+		<div class="cartexa-section">
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
 					<h2><?php esc_html_e( 'Export Settings', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
 				</div>
 				<div class="cartly-row">
@@ -911,8 +1263,8 @@ class Panel {
 				</div>
 			</div>
 
-			<div class="cartly-card" style="margin-top:16px">
-				<div class="cartly-card__head">
+			<div class="cartexa-card" style="margin-top:16px">
+				<div class="cartexa-card__head">
 					<h2><?php esc_html_e( 'Import Settings', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
 				</div>
 				<div class="cartly-row">
@@ -1018,6 +1370,8 @@ class Panel {
 			'cart'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 10a4 4 0 01-8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'floating' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'bar'      => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="14" width="20" height="7" rx="1" stroke="currentColor" stroke-width="1.8"/><path d="M6 14V8a6 6 0 0112 0v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+			'style'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="13.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.5" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z" stroke="currentColor" stroke-width="1.8"/></svg>',
+			'cross'    => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="7" height="12" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="6" width="7" height="12" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>',
 			'coupon'   => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="7" y1="7" x2="7.01" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 			'save'     => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 			'shipping' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="1" y="3" width="15" height="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="18.5" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>',

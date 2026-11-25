@@ -64,15 +64,27 @@ class Scarcity {
 	 * @return void
 	 */
 	public function render_for_item( string $cart_item_key, array $cart_item, \WC_Product $product ): void {
-		if ( ! $product->managing_stock() ) {
-			return;
+		echo self::get_message_html( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in get_message_html().
+	}
+
+	/**
+	 * Low-stock message markup for a product, or '' when not applicable.
+	 * Shared by the server-rendered drawer and the AJAX cart payload so the
+	 * message survives every client-side refresh.
+	 *
+	 * @param  \WC_Product $product Product (or variation).
+	 * @return string Escaped HTML.
+	 */
+	public static function get_message_html( \WC_Product $product ): string {
+		if ( ! Settings::fetch_bool( 'enable_scarcity' ) || ! $product->managing_stock() ) {
+			return '';
 		}
 
 		$stock     = (int) $product->get_stock_quantity();
 		$threshold = (int) Settings::fetch( 'scarcity_threshold', '5' );
 
 		if ( $stock > $threshold || $stock <= 0 ) {
-			return;
+			return '';
 		}
 
 		$message = Settings::fetch( 'scarcity_message', '' );
@@ -80,16 +92,14 @@ class Scarcity {
 			/* translators: %d: stock quantity */
 			$message = sprintf( __( 'Only %d left in stock!', 'cartexa-smart-cart-for-woocommerce' ), $stock );
 		} else {
-			$message = str_replace( '{qty}', $stock, $message );
+			$message = str_replace( '{qty}', (string) $stock, $message );
 		}
 
 		$color = sanitize_hex_color( Settings::fetch( 'scarcity_color', '#ef4444' ) ) ?: '#ef4444';
+
+		ob_start();
 		?>
-		<p
-			class="cartexa-scarcity-msg"
-			style="color:<?php echo esc_attr( $color ); ?>;"
-			aria-live="polite"
-		>
+		<p class="cartexa-scarcity-msg" style="color:<?php echo esc_attr( $color ); ?>;" aria-live="polite">
 			<svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 				<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
 				<line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -98,6 +108,7 @@ class Scarcity {
 			<?php echo esc_html( $message ); ?>
 		</p>
 		<?php
+		return trim( (string) ob_get_clean() );
 	}
 
 	/**

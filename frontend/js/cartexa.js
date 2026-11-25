@@ -55,6 +55,21 @@
 		document.dispatchEvent( new CustomEvent( 'cartexa:' + name, { detail, bubbles: false } ) );
 	}
 
+	/**
+	 * A product was just added from outside the drawer (archive, product page,
+	 * WooCommerce Blocks). Tell listeners (e.g. the toast) whether the drawer
+	 * is about to open, and return that decision.
+	 *
+	 * @return {boolean} True when the drawer will open.
+	 */
+	function announceAdd() {
+		const onBlockPage = cartexaIsBlockCartPage() || cartexaIsBlockCheckoutPage();
+		const trigger    = cfg.drawerTrigger || 'both';
+		const willOpen   = ! onBlockPage && ( 'add_to_cart' === trigger || 'both' === trigger );
+		emit( 'cart:added', { willOpen } );
+		return willOpen;
+	}
+
 	/* ─── AJAX ───────────────────────────────────────────────────── */
 
 	/**
@@ -65,13 +80,19 @@
 	 * @returns {Promise<Object>} Parsed JSON response.
 	 * @throws {Error} On network failure or non-2xx HTTP status.
 	 */
-	async function ajax( action, data = {} ) {
+	async function ajax( action, data = {}, isRetry = false ) {
 		const body = new FormData();
 		body.append( 'action', 'cartexa_' + action );
 		body.append( 'nonce',  currentNonce );
 		Object.entries( data ).forEach( ( [ k, v ] ) => body.append( k, String( v ) ) );
 
 		const res = await fetch( cfg.ajaxUrl, { method: 'POST', body } );
+
+		// A 403 on a long-lived (e.g. page-cached) page usually means the
+		// embedded nonce expired. Fetch a fresh one and retry exactly once.
+		if ( 403 === res.status && ! isRetry && await refreshNonceNow() ) {
+			return ajax( action, data, true );
+		}
 
 		if ( ! res.ok ) {
 			throw new Error( 'HTTP ' + res.status );
@@ -80,13 +101,38 @@
 		return res.json();
 	}
 
+	/**
+	 * Fetch a fresh nonce from the server right now.
+	 *
+	 * @returns {Promise<boolean>} True when a new nonce was stored.
+	 */
+	async function refreshNonceNow() {
+		try {
+			const res  = await fetch(
+				cfg.ajaxUrl + '?action=cartexa_refresh_nonce&_=' + Date.now(),
+				{ method: 'GET', credentials: 'same-origin', cache: 'no-store' }
+			);
+			const json = await res.json();
+			if ( json.success && json.data?.nonce ) {
+				currentNonce = json.data.nonce;
+				cfg.nonce    = currentNonce;
+				log( 'Nonce refreshed after 403' );
+				return true;
+			}
+		} catch ( e ) {
+			log( 'Nonce refresh failed', e );
+		}
+		return false;
+	}
+
 	/* ─── Nonce Refresh ──────────────────────────────────────────── */
 
 	/**
 	 * Refresh the WP nonce every 11 hours to prevent 403s
 	 * on long-running sessions (WP nonces expire in 12h).
 	 *
-	 * Uses the standard WP REST nonce endpoint — no custom endpoint needed.
+	 * Uses the plugin's own admin-ajax action `cartexa_refresh_nonce`.
+	 * ajax() additionally retries once on a 403 (see refreshNonceNow()).
 	 *
 	 * @returns {void}
 	 */
@@ -94,21 +140,7 @@
 		// 11 hours in ms.
 		const INTERVAL_MS = 11 * 60 * 60 * 1000;
 
-		nonceTimer = setInterval( async function () {
-			try {
-				const res = await fetch(
-					cfg.ajaxUrl + '?action=cartexa_refresh_nonce',
-					{ method: 'GET', credentials: 'same-origin' }
-				);
-				const json = await res.json();
-				if ( json.success && json.data?.nonce ) {
-					currentNonce = json.data.nonce;
-					log( 'Nonce refreshed' );
-				}
-			} catch ( e ) {
-				log( 'Nonce refresh failed', e );
-			}
-		}, INTERVAL_MS );
+		nonceTimer = setInterval( refreshNonceNow, INTERVAL_MS );
 	}
 
 	/* ─── Loading State ──────────────────────────────────────────── */
@@ -351,6 +383,78 @@
 		}
 
 		emit( 'items:rendered', { items } );
+		renderExtras( cartData );
+	}
+
+	/**
+	 * Refresh the parts of the drawer that depend on the whole cart, not on
+	 * single items: free-shipping bar and cross-sell slider.
+	 *
+	 * @param {Object|null} data Cart payload.
+	 */
+	function renderExtras( data ) {
+		if ( ! data || ! drawer ) return;
+
+		updateShippingBar( data.shipping_bar );
+
+		const cross = qs( '.cartexa-cross-sells-wrap', drawer );
+		if ( cross && typeof data.cross_sells_html === 'string' ) {
+			cross.innerHTML = data.cross_sells_html;
+		}
+	}
+
+	function updateShippingBar( sb ) {
+		const bar = document.getElementById( 'cartexa-shipping-bar' );
+		if ( ! bar || ! sb || ! sb.enabled ) return;
+
+		bar.classList.toggle( 'cartexa-shipping-bar--reached', !! sb.reached );
+
+		const msg   = qs( '.cartexa-shipping-bar__msg', bar );
+		const fill  = qs( '.cartexa-shipping-bar__fill', bar );
+		const track = qs( '.cartexa-shipping-bar__track', bar );
+
+		if ( msg )   msg.innerHTML = sb.message;
+		if ( fill )  {
+			fill.style.width = sb.progress + '%';
+			if ( sb.bar_color ) fill.style.background = sb.bar_color;
+		}
+		if ( track ) track.setAttribute( 'aria-valuenow', String( sb.progress ) );
+	}
+
+	/**
+	 * Add a suggested product from the cross-sell slider (one click, qty 1).
+	 *
+	 * @param {string|number} productId Product ID.
+	 * @param {HTMLElement}   btn       The clicked button.
+	 */
+	async function addCrossSell( productId, btn ) {
+		const label = btn ? btn.textContent : '';
+		if ( btn ) { btn.disabled = true; btn.textContent = '\u2026'; }
+		setLoading( true );
+
+		try {
+			const res = await ajax( 'add_cross_sell', { product_id: productId } );
+
+			if ( res.success ) {
+				cartData = res.data;
+				renderItems( cartData.items, false );
+				updateSubtotal( cartData.subtotal );
+				updateBadges( cartData.item_count );
+				emit( 'cart:refreshed', cartData );
+			} else {
+				log( 'add_cross_sell failed', res );
+				if ( btn ) {
+					btn.disabled    = false;
+					btn.textContent = label;
+					btn.title       = ( res.data && res.data.message ) || '';
+				}
+			}
+		} catch ( e ) {
+			log( 'add_cross_sell error', e );
+			if ( btn ) { btn.disabled = false; btn.textContent = label; }
+		} finally {
+			setLoading( false );
+		}
 	}
 
 	/**
@@ -389,6 +493,11 @@
 			? `<span class="cartexa-oos-badge">Out of Stock</span>`
 			: '';
 
+		const sfl     = cfg.saveForLater || {};
+		const saveBtn = sfl.enabled
+			? `<button type="button" class="cartexa-save-for-later-btn" data-cart-item-key="${ escAttr( item.key ) }">${ escHtml( sfl.btnText || 'Save for Later' ) }</button>`
+			: '';
+
 		const minusDisabled = item.qty <= 1 ? ' disabled' : '';
 		const plusDisabled  = item.qty >= item.max_qty ? ' disabled' : '';
 
@@ -404,6 +513,8 @@
 				</a>
 
 				${ item.meta_html ? `<div class="cartexa-cart-item__meta">${ item.meta_html }</div>` : '' }
+
+				${ item.scarcity_html || '' }
 
 				${ oosBadge }
 
@@ -441,6 +552,7 @@
 					<span class="cartexa-cart-item__line-price">
 						${ item.line_total }
 					</span>
+					${ saveBtn }
 				</div>
 			</div>
 
@@ -546,6 +658,23 @@
 			}
 		} );
 
+		// ── Cross-sell slider (delegated) ─────────────────────────
+		on( drawer, 'click', e => {
+			const add = e.target.closest( 'button.cartexa-cross-sell__add' );
+			if ( add ) {
+				if ( ! add.disabled ) addCrossSell( add.dataset.productId, add );
+				return;
+			}
+
+			const arrow = e.target.closest( '.cartexa-cross-sells__arrow' );
+			if ( arrow ) {
+				const list = qs( '.cartexa-cross-sells__list', drawer );
+				if ( list ) {
+					list.scrollBy( { left: Number( arrow.dataset.dir ) * list.clientWidth * 0.8, behavior: 'smooth' } );
+				}
+			}
+		} );
+
 		// ── Qty buttons (delegated) ───────────────────────────────
 		on( drawer, 'click', e => {
 			const btn = e.target.closest( '.cartexa-qty-btn' );
@@ -634,12 +763,7 @@
 		// Unified native listener — handles both jQuery-bridge and block events.
 		on( document.body, 'cartexa:added_to_cart', function () {
 			log( 'WC added_to_cart (classic)' );
-			if ( cartexaIsBlockCartPage() || cartexaIsBlockCheckoutPage() ) {
-				refreshCart();
-				return;
-			}
-			const trigger = cfg.drawerTrigger || 'both';
-			if ( trigger === 'add_to_cart' || trigger === 'both' ) {
+			if ( announceAdd() ) {
 				refreshCart().then( openDrawer );
 			} else {
 				refreshCart();
@@ -658,13 +782,8 @@
 		// Block: product added to cart (from product page or block button).
 		on( document.body, 'wc-blocks_added_to_cart', ( e ) => {
 			log( 'WC Blocks: added_to_cart', e.detail );
-			const trigger = cfg.drawerTrigger || 'both';
-			// Don't open drawer on Block cart/checkout pages.
-			if ( cartexaIsBlockCartPage() || cartexaIsBlockCheckoutPage() ) {
-				refreshCart();
-				return;
-			}
-			if ( trigger === 'add_to_cart' || trigger === 'both' ) {
+			// The drawer is not opened on Block cart/checkout pages.
+			if ( announceAdd() ) {
 				refreshCart().then( openDrawer );
 			} else {
 				refreshCart();
@@ -989,8 +1108,6 @@
 			fab.setAttribute( 'aria-hidden', 'true' );
 		}
 
-		// Hide Sticky Bar on cart/checkout block pages.
-		}
 
 		// On Block cart page, listen to WC Store API and sync badge counts.
 		cartexaSubscribeToWCStore();
@@ -1035,51 +1152,9 @@
 		isLoading:   () => isLoading,
 		updateQty,
 		removeItem,
-		version:     '1.0.0',
+		ajax,
+		version:     '1.0.2',
 	};
-
-} )();
-
-/**
- * Cartexa – Module JavaScript Extensions
- *
- * Covers:
- * - Scarcity (re-render after cart refresh)
- * - Shipping Bar (update progress on cart refresh)
- *
- * @since 1.0.0
- */
-
-( function () {
-	'use strict';
-
-	const cfg = window.cartexaConfig || {};
-	const log = cfg.debug ? ( ...a ) => console.log( '[Cartexa Modules]', ...a ) : () => {};
-	const qs  = ( s, c = document ) => c.querySelector( s );
-	const qsa = ( s, c = document ) => Array.from( c.querySelectorAll( s ) );
-	const on  = ( el, ev, fn ) => el && el.addEventListener( ev, fn );
-
-	/* ── Nonce helper (shared with core) ─────────────────────── */
-	function getNonce() {
-		// Core engine keeps it fresh — read from config.
-		return cfg.nonce || '';
-	}
-
-	async function ajaxPost( action, data = {} ) {
-		const body = new FormData();
-		body.append( 'action', action );
-		body.append( 'nonce',  getNonce() );
-		Object.entries( data ).forEach( ( [ k, v ] ) => body.append( k, String( v ) ) );
-		const res = await fetch( cfg.ajaxUrl, { method: 'POST', body } );
-		if ( ! res.ok ) throw new Error( 'HTTP ' + res.status );
-		return res.json();
-	}
-	}
-
-	log( 'Modules initialised', {
-		ship:    !! ( cfg.shippingBar?.enabled ),
-		scarcity:!! ( cfg.scarcity?.enabled ),
-	} );
 
 } )();
 
@@ -1114,20 +1189,20 @@
 	   1. UNDO REMOVE ITEM
 	   ==========================================================
 	   Flow:
-	   1. User clicks remove (×).
-	   2. Item immediately visually hides (optimistic UI).
-	   3. Toast appears: "Item removed. [Undo]" with countdown bar.
-	   4a. User clicks Undo → item reappears, AJAX remove cancelled.
-	   4b. Timer expires → AJAX remove fires → cart refreshes.
+	   1. User clicks remove (×) — the core handler removes the item
+	      on the server right away, so totals are always truthful.
+	   2. A toast appears: "Removed: Item  [Undo]" with a countdown bar.
+	   3. Undo → the server restores the item with
+	      WC_Cart::restore_cart_item() and the drawer refreshes.
 	   ========================================================== */
 	const undoCfg = cfg.undoRemove || {};
 
 	if ( undoCfg.enabled ) {
 
-		const DURATION   = ( undoCfg.duration || 5 ) * 1000;
-		let   undoTimer  = null;
-		let   pendingKey = null;
-		let   pendingEl  = null;
+		const DURATION = ( undoCfg.duration || 5 ) * 1000;
+		let   undoTimer = null;
+		let   lastKey   = null;
+		let   removedAt = 0;
 
 		/* ── Build toast DOM once ────────────────────────── */
 		const toast = document.createElement( 'div' );
@@ -1140,20 +1215,18 @@
 			<button type="button" class="cartexa-undo-toast__btn">${ esc( undoCfg.undoText || 'Undo' ) }</button>`;
 		document.body.appendChild( toast );
 
-		const toastMsg  = qs( '.cartexa-undo-toast__msg',      toast );
-		const toastBar  = qs( '.cartexa-undo-toast__progress',  toast );
-		const toastBtn  = qs( '.cartexa-undo-toast__btn',       toast );
+		const toastMsg = qs( '.cartexa-undo-toast__msg',      toast );
+		const toastBar = qs( '.cartexa-undo-toast__progress', toast );
+		const toastBtn = qs( '.cartexa-undo-toast__btn',      toast );
 
-		/* ── Show / hide helpers ─────────────────────────── */
 		function showToast( message ) {
 			toastMsg.textContent = message;
 			toast.classList.add( 'is-visible' );
-			// Animate countdown bar.
 			toastBar.style.transition = 'none';
 			toastBar.style.width      = '100%';
 			requestAnimationFrame( () => {
 				requestAnimationFrame( () => {
-					toastBar.style.transition = `width ${DURATION}ms linear`;
+					toastBar.style.transition = `width ${ DURATION }ms linear`;
 					toastBar.style.width      = '0%';
 				} );
 			} );
@@ -1162,80 +1235,58 @@
 		function hideToast() {
 			toast.classList.remove( 'is-visible' );
 			clearTimeout( undoTimer );
-			pendingKey = null;
-			pendingEl  = null;
+			lastKey = null;
 		}
 
 		/* ── Undo button ─────────────────────────────────── */
-		toastBtn.addEventListener( 'click', () => {
-			clearTimeout( undoTimer );
+		toastBtn.addEventListener( 'click', async () => {
+			const key = lastKey;
+			if ( ! key || toastBtn.disabled ) return;
 
-			// Restore item visibility.
-			if ( pendingEl ) {
-				pendingEl.classList.remove( 'is-removing' );
-				pendingEl.style.opacity   = '';
-				pendingEl.style.transform = '';
+			clearTimeout( undoTimer );
+			toastBtn.disabled = true;
+
+			// Let the removal request finish first so there is something to restore.
+			const wait = 700 - ( Date.now() - removedAt );
+			if ( wait > 0 ) await new Promise( r => setTimeout( r, wait ) );
+
+			try {
+				const res = await window.Cartexa.ajax( 'undo_remove', { cart_item_key: key } );
+				if ( res.success ) {
+					await window.Cartexa.refresh();
+					log( 'undo remove — item restored', key );
+				}
+			} catch ( err ) {
+				log( 'undo remove error', err );
 			}
 
+			toastBtn.disabled = false;
 			hideToast();
-			log( 'undo remove — item restored' );
 		} );
 
-		/* ── Intercept remove clicks in drawer ───────────── */
+		/* ── Watch remove clicks (capture: before the row is re-rendered) ── */
 		const drawer = document.getElementById( 'cartexa-drawer' );
 
 		drawer?.addEventListener( 'click', e => {
 			const btn = e.target.closest( '.cartexa-cart-item__remove' );
 			if ( ! btn ) return;
 
-			e.stopImmediatePropagation(); // prevent core removeItem from firing.
-			e.preventDefault();
-
 			const key    = btn.dataset.key;
-			const itemEl = qs( `.cartexa-cart-item[data-key="${key}"]`, drawer );
+			const itemEl = qs( `.cartexa-cart-item[data-key="${ key }"]`, drawer );
 			const name   = itemEl
 				? ( qs( '.cartexa-cart-item__name', itemEl )?.textContent?.trim() || '' )
 				: '';
 
-			// Cancel any previous pending removal.
-			if ( pendingKey && pendingKey !== key ) {
-				// Previous item — fire immediately without undo.
-				clearTimeout( undoTimer );
-				fireRemove( pendingKey );
-			}
+			lastKey   = key;
+			removedAt = Date.now();
 
-			// Optimistic hide.
-			if ( itemEl ) {
-				itemEl.style.opacity   = '0';
-				itemEl.style.transform = 'translateX(40px)';
-				itemEl.style.transition= 'opacity .22s, transform .22s';
-			}
+			showToast( undoCfg.message
+				? undoCfg.message + ( name ? ` ${ name }` : '' )
+				: `${ name || 'Item' } removed.` );
 
-			pendingKey = key;
-			pendingEl  = itemEl;
-
-			const msg = undoCfg.message
-				? undoCfg.message + ( name ? ` ${name}` : '' )
-				: `${ name || 'Item' } removed.`;
-
-			showToast( msg );
-
-			undoTimer = setTimeout( () => {
-				fireRemove( key );
-				hideToast();
-			}, DURATION );
-		}, true ); // capture phase — runs before core handler.
-
-		/* ── Actual AJAX remove ──────────────────────────── */
-		async function fireRemove( key ) {
-			try {
-				await post( 'cartexa_remove_item', { cart_item_key: key } );
-				window.Cartexa?.refresh();
-				log( 'undo-remove: item removed', key );
-			} catch ( err ) {
-				log( 'undo-remove error', err );
-			}
-		}
+			clearTimeout( undoTimer );
+			undoTimer = setTimeout( hideToast, DURATION );
+		}, true );
 	}
 
 	/* ==========================================================
@@ -1321,17 +1372,33 @@
 			snack.addEventListener( 'transitionend', () => snack.remove(), { once: true } );
 		}
 
-		/* ── Listen to WC added_to_cart ─────────────────── */
-		document.addEventListener( 'cartexa:cart:refreshed', e => {
-			const data  = e.detail;
-			if ( ! data || ! data.items || ! data.items.length ) return;
+		/* ── Show the toast only for a real add-to-cart ───── */
+		// Every cart refresh (qty change, coupon, tab focus, undo…) fires
+		// cartexa:cart:refreshed, so we compare against the previous cart and
+		// only react when core announced an add (cartexa:cart:added) and the
+		// drawer is not going to open (it already shows the item).
+		let   expectToast = false;
+		let   previous    = {};
 
-			// Show snack for the most recently added item (last in array).
-			const latest = data.items[ data.items.length - 1 ];
-			if ( latest ) {
-				showSnack( latest );
-				log( 'toast shown for', latest.name );
+		document.addEventListener( 'cartexa:cart:added', e => {
+			expectToast = ! ( e.detail && e.detail.willOpen );
+		} );
+
+		document.addEventListener( 'cartexa:cart:refreshed', e => {
+			const items = ( e.detail && e.detail.items ) || [];
+
+			if ( expectToast ) {
+				expectToast = false;
+				const added = items.filter( i => ! ( i.key in previous ) || i.qty > previous[ i.key ] );
+				const item  = added[ added.length - 1 ];
+				if ( item ) {
+					showSnack( item );
+					log( 'toast shown for', item.name );
+				}
 			}
+
+			previous = {};
+			items.forEach( i => { previous[ i.key ] = i.qty; } );
 		} );
 	}
 
@@ -1404,202 +1471,185 @@
 } )();
 
 /* ============================================================
- * v1.0.1 — Save for Later · Coupon Box
+ * Save for Later · Coupon Box
+ * Uses the core AJAX helper (window.Cartexa.ajax) so the nonce is
+ * always the live one and expired nonces are refreshed automatically.
  * ============================================================ */
 ( function () {
 	'use strict';
 
-	const cfg     = window.cartexaConfig || {};
-	const ajaxUrl = cfg.ajaxUrl || '';
-	const nonce   = cfg.nonce   || '';
-
-	function qs( sel, ctx )  { return ( ctx || document ).querySelector( sel ); }
-	function qsa( sel, ctx ) { return Array.from( ( ctx || document ).querySelectorAll( sel ) ); }
-
-	async function wpAjax( action, data ) {
-		const body = new FormData();
-		body.append( 'action', action );
-		body.append( 'nonce',  nonce );
-		Object.keys( data ).forEach( k => body.append( k, data[ k ] ) );
-		const res = await fetch( ajaxUrl, { method: 'POST', body } );
-		return res.json();
+	function ready( fn ) {
+		if ( 'loading' === document.readyState ) {
+			document.addEventListener( 'DOMContentLoaded', fn );
+		} else {
+			fn();
+		}
 	}
 
-	// ── SAVE FOR LATER ────────────────────────────────────────
-	const sflCfg = ( cfg.saveForLater && cfg.saveForLater.enabled ) ? cfg.saveForLater : null;
+	ready( function () {
+		const api = window.Cartexa;
+		const cfg = window.cartexaConfig || {};
+		if ( ! api || ! api.ajax ) return; // Drawer not on this page.
 
-	function updateSavedSection( html ) {
-		const wrap = qs( '.cartexa-saved-items-wrap' );
-		if ( ! wrap ) return;
-		wrap.innerHTML = html || '';
-		bindSavedBtns( wrap );
-	}
+		const qs  = ( sel, ctx ) => ( ctx || document ).querySelector( sel );
+		const esc = v => { const d = document.createElement( 'div' ); d.textContent = String( v ); return d.innerHTML; };
 
-	function bindSavedBtns( ctx ) {
-		qsa( '.cartexa-saved-item__restore', ctx ).forEach( btn => {
-			btn.addEventListener( 'click', async function () {
-				const key = this.dataset.saveKey;
-				this.disabled = true;
-				try {
-					const r = await wpAjax( 'cartexa_restore_saved', { save_key: key } );
-					if ( r.success ) {
-						updateSavedSection( r.data.saved );
-						document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
-					}
-				} finally { this.disabled = false; }
-			} );
-		} );
+		// ── SAVE FOR LATER ───────────────────────────────────────
+		const sfl = ( cfg.saveForLater && cfg.saveForLater.enabled ) ? cfg.saveForLater : null;
 
-		qsa( '.cartexa-saved-item__remove', ctx ).forEach( btn => {
-			btn.addEventListener( 'click', async function () {
-				const key  = this.dataset.saveKey;
-				const item = this.closest( '.cartexa-saved-item' );
-				if ( item ) { item.style.opacity = '0.4'; item.style.pointerEvents = 'none'; }
-				try {
-					const r = await wpAjax( 'cartexa_remove_saved', { save_key: key } );
-					if ( r.success ) updateSavedSection( r.data.saved );
-				} finally {
-					if ( item ) { item.style.opacity = ''; item.style.pointerEvents = ''; }
-				}
-			} );
-		} );
-	}
+		function setSaved( html ) {
+			const wrap = qs( '.cartexa-saved-items-wrap' );
+			if ( wrap ) wrap.innerHTML = html || '';
+		}
 
-	if ( sflCfg ) {
-		// Delegate "Save for Later" clicks on live cart items.
-		document.addEventListener( 'click', async function ( e ) {
-			const btn = e.target.closest( '.cartexa-save-for-later-btn' );
-			if ( ! btn ) return;
-			const cartItemKey = btn.dataset.cartItemKey;
-			if ( ! cartItemKey ) return;
-			btn.disabled    = true;
-			btn.textContent = '\u2026';
-			try {
-				const r = await wpAjax( 'cartexa_save_for_later', { cart_item_key: cartItemKey } );
-				if ( r.success ) {
-					updateSavedSection( r.data.saved );
-					document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
-				}
-			} finally {
-				btn.disabled    = false;
-				btn.textContent = sflCfg.btnText || 'Save for Later';
-			}
-		} );
-
-		// Bind events on saved section already in DOM on load.
-		const initWrap = qs( '.cartexa-saved-items-wrap' );
-		if ( initWrap ) bindSavedBtns( initWrap );
-	}
-
-	// ── COUPON BOX ────────────────────────────────────────────
-	const couponCfg = ( cfg.couponBox && cfg.couponBox.enabled ) ? cfg.couponBox : null;
-
-	if ( couponCfg ) {
-		document.addEventListener( 'DOMContentLoaded', function () {
-			const footer = qs( '.cartexa-drawer__footer' );
-			if ( ! footer || qs( '.cartexa-coupon-box' ) ) return;
-
-			const box = document.createElement( 'div' );
-			box.className = 'cartexa-coupon-box';
-			box.innerHTML =
-				'<button type="button" class="cartexa-coupon-box__toggle" aria-expanded="false">' +
-					'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3" stroke-linecap="round"/></svg>' +
-					'<span>' + ( couponCfg.placeholder || 'Coupon code' ) + '</span>' +
-					'<svg class="cartexa-coupon-box__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>' +
-				'</button>' +
-				'<div class="cartexa-coupon-box__body" hidden>' +
-					'<div class="cartexa-coupon-box__row">' +
-						'<input type="text" class="cartexa-coupon-box__input" placeholder="' + ( couponCfg.placeholder || 'Coupon code' ) + '" autocomplete="off" aria-label="' + ( couponCfg.placeholder || 'Coupon code' ) + '" />' +
-						'<button type="button" class="cartexa-coupon-box__apply">' + ( couponCfg.btnText || 'Apply' ) + '</button>' +
-					'</div>' +
-					'<div class="cartexa-coupon-box__msg" role="status" aria-live="polite"></div>' +
-					'<ul class="cartexa-coupon-box__tags"></ul>' +
-				'</div>';
-
-			footer.prepend( box );
-
-			const toggle   = qs( '.cartexa-coupon-box__toggle', box );
-			const body     = qs( '.cartexa-coupon-box__body',   box );
-			const input    = qs( '.cartexa-coupon-box__input',  box );
-			const applyBtn = qs( '.cartexa-coupon-box__apply',  box );
-			const msgEl    = qs( '.cartexa-coupon-box__msg',    box );
-			const tagsEl   = qs( '.cartexa-coupon-box__tags',   box );
-
-			toggle.addEventListener( 'click', function () {
-				const open = body.hidden;
-				body.hidden = ! open;
-				toggle.setAttribute( 'aria-expanded', String( open ) );
-				if ( open ) input.focus();
-			} );
-
-			applyBtn.addEventListener( 'click', applyCoupon );
-			input.addEventListener( 'keydown', function ( e ) {
-				if ( 'Enter' === e.key ) applyCoupon();
-			} );
-
-			async function applyCoupon() {
-				const code = input.value.trim();
-				if ( ! code ) return;
-				applyBtn.disabled = true;
-				msgEl.textContent = '\u2026';
-				msgEl.className   = 'cartexa-coupon-box__msg';
-				try {
-					const r = await wpAjax( 'cartexa_apply_coupon', { coupon_code: code } );
-					if ( r.success ) {
-						msgEl.className   = 'cartexa-coupon-box__msg cartexa-coupon-box__msg--ok';
-						msgEl.textContent = r.data.message;
-						input.value       = '';
-						renderTags( r.data.coupons || [] );
-						document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
-					} else {
-						msgEl.className   = 'cartexa-coupon-box__msg cartexa-coupon-box__msg--err';
-						msgEl.textContent = r.data.message;
-					}
-				} catch {
-					msgEl.className   = 'cartexa-coupon-box__msg cartexa-coupon-box__msg--err';
-					msgEl.textContent = 'Request failed.';
-				}
-				applyBtn.disabled = false;
-			}
-
-			function renderTags( coupons ) {
-				tagsEl.innerHTML = '';
-				coupons.forEach( function ( code ) {
-					const li = document.createElement( 'li' );
-					li.className = 'cartexa-coupon-tag';
-					li.innerHTML =
-						'<span class="cartexa-coupon-tag__code">' + code.toUpperCase() + '</span>' +
-						'<button type="button" class="cartexa-coupon-tag__remove" data-coupon="' + code + '" aria-label="' + ( couponCfg.removeTitle || 'Remove coupon' ) + '">\u00d7</button>';
-					tagsEl.appendChild( li );
-				} );
-
-				qsa( '.cartexa-coupon-tag__remove', tagsEl ).forEach( function ( btn ) {
-					btn.addEventListener( 'click', async function () {
-						const code = this.dataset.coupon;
-						this.disabled = true;
-						const r = await wpAjax( 'cartexa_remove_coupon', { coupon_code: code } );
+		if ( sfl ) {
+			document.addEventListener( 'click', async function ( e ) {
+				const save = e.target.closest( '.cartexa-save-for-later-btn' );
+				if ( save ) {
+					if ( save.disabled ) return;
+					save.disabled = true;
+					try {
+						const r = await api.ajax( 'save_for_later', { cart_item_key: save.dataset.cartItemKey } );
 						if ( r.success ) {
-							msgEl.className   = 'cartexa-coupon-box__msg';
-							msgEl.textContent = r.data.message;
-							renderTags( r.data.coupons || [] );
-							document.dispatchEvent( new CustomEvent( 'cartexa:cart_updated' ) );
+							setSaved( r.data.saved );
+							await api.refresh();
+						} else {
+							save.disabled = false;
 						}
-					} );
-				} );
-			}
+					} catch ( err ) { save.disabled = false; }
+					return;
+				}
+
+				const restore = e.target.closest( '.cartexa-saved-item__restore' );
+				if ( restore ) {
+					if ( restore.disabled ) return;
+					restore.disabled = true;
+					try {
+						const r = await api.ajax( 'restore_saved', { save_key: restore.dataset.saveKey } );
+						if ( r.success ) {
+							setSaved( r.data.saved );
+							await api.refresh();
+						} else {
+							restore.disabled = false;
+							restore.title = ( r.data && r.data.message ) || '';
+						}
+					} catch ( err ) { restore.disabled = false; }
+					return;
+				}
+
+				const remove = e.target.closest( '.cartexa-saved-item__remove' );
+				if ( remove ) {
+					const row = remove.closest( '.cartexa-saved-item' );
+					if ( row ) { row.style.opacity = '.4'; row.style.pointerEvents = 'none'; }
+					try {
+						const r = await api.ajax( 'remove_saved', { save_key: remove.dataset.saveKey } );
+						if ( r.success ) setSaved( r.data.saved );
+					} catch ( err ) {}
+					if ( row ) { row.style.opacity = ''; row.style.pointerEvents = ''; }
+				}
+			} );
+		}
+
+		// ── COUPON BOX ───────────────────────────────────────────
+		const cc = ( cfg.couponBox && cfg.couponBox.enabled ) ? cfg.couponBox : null;
+		if ( ! cc ) return;
+
+		const footer = qs( '.cartexa-drawer__footer' );
+		if ( ! footer || qs( '.cartexa-coupon-box' ) ) return;
+
+		const placeholder = esc( cc.placeholder || 'Coupon code' );
+		const box = document.createElement( 'div' );
+		box.className = 'cartexa-coupon-box';
+		box.innerHTML =
+			'<button type="button" class="cartexa-coupon-box__toggle" aria-expanded="false">' +
+				'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3" stroke-linecap="round"/></svg>' +
+				'<span>' + placeholder + '</span>' +
+				'<svg class="cartexa-coupon-box__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>' +
+			'</button>' +
+			'<div class="cartexa-coupon-box__body" hidden>' +
+				'<div class="cartexa-coupon-box__row">' +
+					'<input type="text" class="cartexa-coupon-box__input" placeholder="' + placeholder + '" autocomplete="off" aria-label="' + placeholder + '" />' +
+					'<button type="button" class="cartexa-coupon-box__apply">' + esc( cc.btnText || 'Apply' ) + '</button>' +
+				'</div>' +
+				'<div class="cartexa-coupon-box__msg" role="status" aria-live="polite"></div>' +
+				'<ul class="cartexa-coupon-box__tags"></ul>' +
+				'<div class="cartexa-coupon-box__saving"></div>' +
+			'</div>';
+		footer.prepend( box );
+
+		const toggle   = qs( '.cartexa-coupon-box__toggle', box );
+		const body     = qs( '.cartexa-coupon-box__body', box );
+		const input    = qs( '.cartexa-coupon-box__input', box );
+		const applyBtn = qs( '.cartexa-coupon-box__apply', box );
+		const msgEl    = qs( '.cartexa-coupon-box__msg', box );
+		const tagsEl   = qs( '.cartexa-coupon-box__tags', box );
+		const saveEl   = qs( '.cartexa-coupon-box__saving', box );
+
+		function setOpen( open ) {
+			body.hidden = ! open;
+			toggle.setAttribute( 'aria-expanded', String( open ) );
+		}
+
+		function say( text, kind ) {
+			msgEl.className   = 'cartexa-coupon-box__msg' + ( kind ? ' cartexa-coupon-box__msg--' + kind : '' );
+			msgEl.textContent = text;
+		}
+
+		// Applied coupons + discount come with every cart payload.
+		function renderApplied( data ) {
+			const coupons = ( data && data.coupons ) || [];
+			tagsEl.innerHTML = coupons.map( c =>
+				'<li class="cartexa-coupon-tag"><span class="cartexa-coupon-tag__code">' + esc( c ) + '</span>' +
+				'<button type="button" class="cartexa-coupon-tag__remove" data-coupon="' + esc( c ) + '" aria-label="' + esc( cc.removeTitle || 'Remove coupon' ) + '">\u00d7</button></li>'
+			).join( '' );
+			saveEl.innerHTML = ( data && data.discount_html ) ? ( esc( cc.savingLabel || 'You save' ) + ' <strong>' + data.discount_html + '</strong>' ) : '';
+			if ( coupons.length ) setOpen( true );
+		}
+
+		toggle.addEventListener( 'click', function () {
+			setOpen( body.hidden );
+			if ( ! body.hidden ) input.focus();
 		} );
-	}
 
-	// ── QTY DIRECT INPUT VALIDATION ───────────────────────────
-	// Clamp value on input so +/- buttons and direct typing stay in sync.
-	document.addEventListener( 'input', function ( e ) {
-		const input = e.target.closest( '.cartexa-qty-input' );
-		if ( ! input ) return;
-		const min = parseInt( input.getAttribute( 'min' ) || '1', 10 );
-		const max = parseInt( input.getAttribute( 'max' ) || '999', 10 );
-		let   val = parseInt( input.value, 10 );
-		if ( isNaN( val ) || val < min ) { input.value = min; }
-		if ( val > max )                 { input.value = max; }
+		async function applyCoupon() {
+			const code = input.value.trim();
+			if ( ! code ) return;
+			applyBtn.disabled = true;
+			say( '\u2026' );
+			try {
+				const r = await api.ajax( 'apply_coupon', { coupon_code: code } );
+				if ( r.success ) {
+					input.value = '';
+					await api.refresh();
+					say( r.data.message, 'ok' );
+				} else {
+					say( ( r.data && r.data.message ) || 'Invalid coupon.', 'err' );
+				}
+			} catch ( err ) {
+				say( 'Request failed.', 'err' );
+			}
+			applyBtn.disabled = false;
+		}
+
+		applyBtn.addEventListener( 'click', applyCoupon );
+		input.addEventListener( 'keydown', function ( e ) {
+			if ( 'Enter' === e.key ) { e.preventDefault(); applyCoupon(); }
+		} );
+
+		tagsEl.addEventListener( 'click', async function ( e ) {
+			const rm = e.target.closest( '.cartexa-coupon-tag__remove' );
+			if ( ! rm ) return;
+			rm.disabled = true;
+			try {
+				const r = await api.ajax( 'remove_coupon', { coupon_code: rm.dataset.coupon } );
+				if ( r.success ) {
+					await api.refresh();
+					say( r.data.message );
+				}
+			} catch ( err ) { rm.disabled = false; }
+		} );
+
+		document.addEventListener( 'cartexa:cart:refreshed', function ( e ) { renderApplied( e.detail ); } );
+		if ( api.getData && api.getData() ) renderApplied( api.getData() );
 	} );
-
-} )();
+}() );

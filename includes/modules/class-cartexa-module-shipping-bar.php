@@ -60,35 +60,19 @@ class Shipping_Bar {
 	 * @return void
 	 */
 	public function render(): void {
-		$threshold = (float) Settings::fetch( 'shipping_threshold', '50' );
-		if ( $threshold <= 0 ) {
+		$cart  = WC()->cart;
+		$state = self::get_state( $cart ? (float) $cart->get_subtotal() : 0.0 );
+		if ( $state['threshold'] <= 0 ) {
 			return;
 		}
 
-		$cart     = WC()->cart;
-		$subtotal = $cart ? (float) $cart->get_subtotal() : 0.0;
-		$progress = $threshold > 0 ? min( 100, round( ( $subtotal / $threshold ) * 100 ) ) : 100;
-		$reached  = $subtotal >= $threshold;
-
-		// Resolve messages.
-		$amount_needed = $threshold - $subtotal;
-		$formatted     = wc_price( $amount_needed );
-
-		$msg_progress = Settings::fetch( 'shipping_bar_msg_progress', '' );
-		$msg_reached  = Settings::fetch( 'shipping_bar_msg_reached', '' );
-
-		if ( ! $msg_progress ) {
-			/* translators: %s: formatted currency amount */
-			$msg_progress = sprintf( __( 'Add %s more to get <strong>free shipping!</strong>', 'cartexa-smart-cart-for-woocommerce' ), $formatted );
-		} else {
-			$msg_progress = str_replace( '{amount}', $formatted, $msg_progress );
-		}
-
-		if ( ! $msg_reached ) {
-			$msg_reached = __( '🎉 You\'ve unlocked <strong>free shipping!</strong>', 'cartexa-smart-cart-for-woocommerce' );
-		}
-
-		$bar_color = sanitize_hex_color( Settings::fetch( 'shipping_bar_color', '#10b981' ) ) ?: '#10b981';
+		$threshold    = $state['threshold'];
+		$subtotal     = $state['subtotal'];
+		$progress     = $state['progress'];
+		$reached      = $state['reached'];
+		$msg_progress = $state['msg_progress_html'];
+		$msg_reached  = $state['msg_reached_html'];
+		$bar_color    = $state['bar_color'];
 		$accent    = sanitize_hex_color( Settings::fetch( 'accent_color', '#7c3aed' ) ) ?: '#7c3aed';
 		?>
 		<div
@@ -122,29 +106,112 @@ class Shipping_Bar {
 	}
 
 	/**
-	 * Build updated shipping bar data for AJAX response.
-	 * Called by Ajax class to append to cart payload.
+	 * Free-shipping threshold in store currency.
+	 *
+	 * A manual value in the settings wins. With 0 (the default) the lowest
+	 * "minimum order amount" of an enabled WooCommerce Free Shipping method in
+	 * the shopper's shipping zone is used. Returns 0.0 when none applies.
+	 *
+	 * @return float
+	 */
+	public static function resolve_threshold(): float {
+		static $cache = null;
+		if ( null !== $cache ) {
+			return $cache;
+		}
+
+		$manual = (float) Settings::fetch( 'shipping_threshold', '0' );
+		if ( $manual > 0 ) {
+			$cache = $manual;
+			return $cache;
+		}
+
+		$cache = 0.0;
+		if ( ! class_exists( '\WC_Shipping_Zones' ) || ! function_exists( 'WC' ) || ! WC()->customer ) {
+			return $cache;
+		}
+
+		$customer = WC()->customer;
+		$package  = array(
+			'destination' => array(
+				'country'   => $customer->get_shipping_country(),
+				'state'     => $customer->get_shipping_state(),
+				'postcode'  => $customer->get_shipping_postcode(),
+				'city'      => $customer->get_shipping_city(),
+				'address'   => $customer->get_shipping_address(),
+				'address_2' => $customer->get_shipping_address_2(),
+			),
+		);
+
+		$zone = \WC_Shipping_Zones::get_zone_matching_package( $package );
+		foreach ( $zone->get_shipping_methods( true ) as $method ) {
+			if ( 'free_shipping' !== $method->id ) {
+				continue;
+			}
+			// "min_amount" or "either" qualify on the amount alone; "both" also needs a coupon.
+			if ( ! in_array( $method->get_option( 'requires' ), array( 'min_amount', 'either' ), true ) ) {
+				continue;
+			}
+			$amount = (float) $method->get_option( 'min_amount', 0 );
+			if ( $amount > 0 && ( 0.0 === $cache || $amount < $cache ) ) {
+				$cache = $amount;
+			}
+		}
+
+		return $cache;
+	}
+
+	/**
+	 * Everything needed to draw the bar for a given subtotal.
+	 *
+	 * @param  float $subtotal Current cart subtotal.
+	 * @return array<string, mixed>
+	 */
+	public static function get_state( float $subtotal ): array {
+		$threshold = self::resolve_threshold();
+		$progress  = $threshold > 0 ? (int) min( 100, round( ( $subtotal / $threshold ) * 100 ) ) : 100;
+		$reached   = $threshold > 0 && $subtotal >= $threshold;
+		$formatted = wc_price( max( 0.0, $threshold - $subtotal ) );
+
+		$msg_progress = Settings::fetch( 'shipping_bar_msg_progress', '' );
+		$msg_reached  = Settings::fetch( 'shipping_bar_msg_reached', '' );
+
+		if ( ! $msg_progress ) {
+			/* translators: %s: formatted currency amount */
+			$msg_progress = sprintf( __( 'Add %s more to get <strong>free shipping!</strong>', 'cartexa-smart-cart-for-woocommerce' ), $formatted );
+		} else {
+			$msg_progress = str_replace( '{amount}', $formatted, $msg_progress );
+		}
+		if ( ! $msg_reached ) {
+			$msg_reached = __( '🎉 You\'ve unlocked <strong>free shipping!</strong>', 'cartexa-smart-cart-for-woocommerce' );
+		}
+
+		return array(
+			'threshold'         => $threshold,
+			'subtotal'          => $subtotal,
+			'progress'          => $progress,
+			'reached'           => $reached,
+			'msg_progress_html' => $msg_progress,
+			'msg_reached_html'  => $msg_reached,
+			'bar_color'         => sanitize_hex_color( Settings::fetch( 'shipping_bar_color', '#10b981' ) ) ?: '#10b981',
+		);
+	}
+
+	/**
+	 * Shipping bar data for the AJAX cart payload.
 	 *
 	 * @param  float $subtotal Current cart subtotal.
 	 * @return array<string, mixed>
 	 */
 	public static function get_bar_data( float $subtotal ): array {
-		$threshold = (float) Settings::fetch( 'shipping_threshold', '50' );
-		$progress  = $threshold > 0 ? min( 100, round( ( $subtotal / $threshold ) * 100 ) ) : 100;
-		$reached   = $subtotal >= $threshold;
-		$remaining = max( 0.0, $threshold - $subtotal );
+		$state = self::get_state( $subtotal );
 
 		return array(
-			'enabled'       => Settings::fetch_bool( 'enable_shipping_bar' ),
-			'threshold'     => $threshold,
-			'subtotal'      => $subtotal,
-			'progress'      => $progress,
-			'reached'       => $reached,
-			'remaining'     => $remaining,
-			'remaining_fmt' => wp_kses_post( wc_price( $remaining ) ),
-			'msg_progress'  => wp_kses_post( Settings::fetch( 'shipping_bar_msg_progress', '' ) ),
-			'msg_reached'   => wp_kses_post( Settings::fetch( 'shipping_bar_msg_reached', '' ) ),
-			'bar_color'     => sanitize_hex_color( Settings::fetch( 'shipping_bar_color', '#10b981' ) ) ?: '#10b981',
+			'enabled'   => Settings::fetch_bool( 'enable_shipping_bar' ) && $state['threshold'] > 0,
+			'progress'  => $state['progress'],
+			'reached'   => $state['reached'],
+			'message'   => wp_kses_post( $state['reached'] ? $state['msg_reached_html'] : $state['msg_progress_html'] ),
+			'bar_color' => $state['bar_color'],
 		);
 	}
 }

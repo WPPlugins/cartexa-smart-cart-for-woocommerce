@@ -71,8 +71,8 @@ class Widget extends \WP_Widget {
 	 * @return void
 	 */
 	public function widget( $args, $instance ): void {
-		// Don't output if drawer is disabled.
-		if ( ! Settings::fetch_bool( 'enable_drawer' ) ) {
+		// Don't output if drawer or the cart icon is disabled.
+		if ( ! Settings::fetch_bool( 'enable_drawer' ) || ! Settings::fetch_bool( 'enable_mini_cart' ) ) {
 			return;
 		}
 

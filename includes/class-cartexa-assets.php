@@ -74,7 +74,7 @@ class Assets {
 	 *
 	 * @return bool
 	 */
-	private function should_load_frontend(): bool {
+	public static function should_load_frontend(): bool {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return false;
 		}
@@ -93,19 +93,24 @@ class Assets {
 			return true;
 		}
 
-		// FIX (Bug 3): Modules that render HTML on every page type also need
-		// their CSS/JS. Without this check, a Nav Menu Cart icon or FAB on a
-		// blog post or static page would render unstyled markup with dead JS.
-		//
-		// Force-load whenever any of these "always-on" modules is active:
-		//   • Floating Cart (FAB) — rendered via wp_footer on all pages.
-		//   • Nav Menu Cart Icon — injected into menus on all pages.
-		//   • Mini Cart shortcode / widget — can appear on any page.
-		if (
-			Settings::fetch_bool( 'enable_floating_cart' ) ||
-			Settings::fetch_bool( 'enable_nav_menu' ) ||
-			Settings::fetch_bool( 'enable_mini_cart' )
-		) {
+		// Modules that put markup on every page type need their assets there:
+		//   • Floating Cart (FAB) — printed in wp_footer on all pages.
+		//   • Nav Menu Cart Icon  — injected into menus on all pages.
+		if ( Settings::fetch_bool( 'enable_floating_cart' ) || Settings::fetch_bool( 'enable_nav_menu_icon' ) ) {
+			return true;
+		}
+
+		// The [cartexa_cart_icon] shortcode in the current post, or the widget.
+		if ( ! Settings::fetch_bool( 'enable_mini_cart' ) ) {
+			return (bool) apply_filters( 'cartexa_load_assets', false );
+		}
+		if ( is_singular() ) {
+			$post = get_post();
+			if ( $post && has_shortcode( (string) $post->post_content, 'cartexa_cart_icon' ) ) {
+				return true;
+			}
+		}
+		if ( is_active_widget( false, false, \Cartexa\Widget::ID_BASE, true ) ) {
 			return true;
 		}
 
@@ -166,13 +171,49 @@ class Assets {
 		// Sanitize hex color strictly.
 		$accent = sanitize_hex_color( $accent ) ?: '#7c3aed';
 
-		return sprintf(
-			':root{--cartexa-accent:%s;--cartexa-accent-dark:%s;--cartexa-drawer-width:%dpx;--cartexa-icon-size:%dpx;}',
-			esc_attr( $accent ),
-			esc_attr( $this->darken_hex( $accent, 15 ) ),
-			intval( $drawer_width ),
-			intval( $icon_size )
+		$accent = $this->normalize_hex( $accent );
+		list( $ar, $ag, $ab ) = array_map( 'hexdec', str_split( ltrim( $accent, '#' ), 2 ) );
+
+		$radius = max( 0, min( 28, $s->get_int( 'style_drawer_radius', 0 ) ) );
+		$shapes = array(
+			'pill'    => '999px',
+			'rounded' => '10px',
+			'square'  => '3px',
 		);
+		$shape  = $shapes[ $s->get_string( 'style_btn_shape', 'pill' ) ] ?? '999px';
+
+		$css  = ':root{';
+		$css .= '--cartexa-accent:' . $accent . ';';
+		$css .= '--cartexa-accent-dark:' . $this->darken_hex( $accent, 15 ) . ';';
+		$css .= '--cartexa-accent-hover:' . $this->lighten_hex( $accent, 12 ) . ';';
+		$css .= '--cartexa-accent-light:' . $this->lighten_hex( $accent, 90 ) . ';';
+		$css .= '--cartexa-accent-mid:' . $this->lighten_hex( $accent, 78 ) . ';';
+		$css .= '--cartexa-shadow-btn:0 2px 8px rgba(' . (int) $ar . ',' . (int) $ag . ',' . (int) $ab . ',.30);';
+		$css .= '--cartexa-drawer-width:' . (int) $drawer_width . 'px;';
+		$css .= '--cartexa-icon-size:' . (int) $icon_size . 'px;';
+		$css .= '--cartexa-drawer-radius:' . (int) $radius . 'px;';
+		$css .= '--cartexa-popup-radius:' . (int) ( $radius > 0 ? $radius : 16 ) . 'px;';
+		$css .= '--cartexa-btn-radius:' . $shape . ';';
+
+		$shadow = $s->get_string( 'style_shadow', 'soft' );
+		if ( 'strong' === $shadow ) {
+			$css .= '--cartexa-shadow-right:-14px 0 60px rgba(0,0,0,.38);--cartexa-shadow-left:14px 0 60px rgba(0,0,0,.38);--cartexa-popup-shadow:0 30px 90px rgba(0,0,0,.5);';
+		} elseif ( 'none' === $shadow ) {
+			$css .= '--cartexa-shadow-right:none;--cartexa-shadow-left:none;--cartexa-popup-shadow:none;';
+		}
+
+		if ( 'theme' === $s->get_string( 'style_font', 'system' ) ) {
+			$css .= '--cartexa-font:inherit;';
+		}
+
+		$css .= '}';
+
+		// Our :root width would otherwise beat the stylesheet's mobile rule.
+		if ( $s->get_bool( 'mobile_full_width', true ) ) {
+			$css .= '@media (max-width:480px){:root{--cartexa-drawer-width:100vw}}';
+		}
+
+		return $css;
 	}
 
 	/**
@@ -230,6 +271,7 @@ class Assets {
 			'enable_floating_cart',  'enable_shipping_bar',
 			'enable_trust_badges',   'enable_scarcity',
 			'enable_save_for_later', 'enable_coupon_box',
+			'enable_cross_sells',
 		);
 		foreach ( $module_keys as $key ) {
 			if ( Settings::fetch_bool( $key ) ) {
@@ -250,6 +292,35 @@ class Assets {
 				'strategy'  => 'defer',
 			)
 		);
+	}
+
+	/**
+	 * Return a 6-digit lowercase hex colour (expands #abc, falls back to purple).
+	 *
+	 * @param string $hex Colour.
+	 */
+	private function normalize_hex( string $hex ): string {
+		$hex = strtolower( ltrim( $hex, '#' ) );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		return preg_match( '/^[0-9a-f]{6}$/', $hex ) ? '#' . $hex : '#7c3aed';
+	}
+
+	/**
+	 * Mix a colour towards white. $pct 0 = unchanged, 100 = white.
+	 *
+	 * @param string $hex Colour.
+	 * @param int    $pct Percent towards white.
+	 */
+	private function lighten_hex( string $hex, int $pct ): string {
+		$hex = ltrim( $this->normalize_hex( $hex ), '#' );
+		$out = '#';
+		foreach ( str_split( $hex, 2 ) as $part ) {
+			$v    = hexdec( $part );
+			$out .= sprintf( '%02x', (int) round( $v + ( 255 - $v ) * ( $pct / 100 ) ) );
+		}
+		return $out;
 	}
 
 	/**
@@ -358,7 +429,7 @@ class Assets {
 			// Shipping Bar.
 			'shippingBar'      => array(
 				'enabled'     => $s->get_bool( 'enable_shipping_bar' ),
-				'threshold'   => (float) $s->get_string( 'shipping_threshold', '50' ),
+				'threshold'   => \Cartexa\Modules\Shipping_Bar::resolve_threshold(),
 				'msgProgress' => wp_kses_post( $s->get_string( 'shipping_bar_msg_progress', '' ) ),
 				'msgReached'  => wp_kses_post( $s->get_string( 'shipping_bar_msg_reached', '' ) ),
 				'barColor'    => sanitize_hex_color( $s->get_string( 'shipping_bar_color', '#10b981' ) ) ?: '#10b981',
@@ -381,6 +452,27 @@ class Assets {
 									?: __( 'Move to Cart', 'cartexa-smart-cart-for-woocommerce' ),
 			),
 
+			// Undo remove — read by the Undo module in cartexa.js.
+			'undoRemove'       => array(
+				'enabled'  => $s->get_bool( 'enable_undo_remove' ),
+				'duration' => max( 3, min( 10, $s->get_int( 'undo_remove_duration', 5 ) ) ),
+				'undoText' => __( 'Undo', 'cartexa-smart-cart-for-woocommerce' ),
+				'message'  => __( 'Removed:', 'cartexa-smart-cart-for-woocommerce' ),
+			),
+
+			// Add-to-cart toast — read by the Toast module in cartexa.js.
+			'toast'            => array(
+				'enabled'   => $s->get_bool( 'enable_toast' ),
+				'duration'  => max( 1, min( 15, $s->get_int( 'toast_duration', 3 ) ) ),
+				'showThumb' => $s->get_bool( 'toast_show_thumb' ),
+				'position'  => $s->get_string( 'toast_position', 'top-right' ),
+				'addedText' => __( 'Added to cart', 'cartexa-smart-cart-for-woocommerce' ),
+				'viewCart'  => __( 'View Cart', 'cartexa-smart-cart-for-woocommerce' ),
+			),
+
+			// Nav menu icon (markup is server-rendered; JS only needs the flag).
+			'navMenu'          => $s->get_bool( 'enable_nav_menu_icon' ) ? array( 'enabled' => true ) : null,
+
 			// Coupon Box (v1.0.1).
 			'couponBox'        => array(
 				'enabled'      => $s->get_bool( 'enable_coupon_box' ) && wc_coupons_enabled(),
@@ -389,6 +481,7 @@ class Assets {
 				'btnText'      => sanitize_text_field( $s->get_string( 'coupon_box_btn_text', '' ) )
 									?: __( 'Apply', 'cartexa-smart-cart-for-woocommerce' ),
 				'removeTitle'  => __( 'Remove coupon', 'cartexa-smart-cart-for-woocommerce' ),
+				'savingLabel'  => __( 'You save', 'cartexa-smart-cart-for-woocommerce' ),
 			),
 
 		);
@@ -470,7 +563,7 @@ class Assets {
 	 * @return bool
 	 */
 	private function is_cartexa_page( string $hook ): bool {
-		return false !== strpos( $hook, 'cartexa-smart-cart-for-woocommerce' );
+		return false !== strpos( $hook, \Cartexa\Admin\Panel::MENU_SLUG );
 	}
 
 	/**

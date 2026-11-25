@@ -27,7 +27,7 @@ if ( ! file_exists( $install_file ) ) {
 
 // Minimal constant stub so included classes don't error.
 if ( ! defined( 'CARTEXA_VERSION' ) ) {
-	define( 'CARTEXA_VERSION', '1.0.0' );
+	define( 'CARTEXA_VERSION', '1.0.2' );
 }
 
 require_once $install_file;
@@ -62,6 +62,8 @@ function cartexa_run_uninstall(): void {
 	// 2. Transients.
 	\Cartexa\Install::clear_transients();
 
-	// 3. User meta — placeholder for future versions.
+	// 3. User meta — Save for Later lists of logged-in customers (stored network-wide).
+	delete_metadata( 'user', 0, '_cartexa_saved_items', '', true );
+
 	// 4. Custom DB tables — placeholder for future versions.
 }

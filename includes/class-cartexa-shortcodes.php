@@ -68,6 +68,11 @@ class Shortcodes {
 	 * @return string HTML output.
 	 */
 	public function render_cart_icon( $atts ): string {
+		// The "Enable cart icon" setting switches the shortcode off.
+		if ( ! Settings::fetch_bool( 'enable_mini_cart' ) ) {
+			return '';
+		}
+
 		$atts = shortcode_atts(
 			array(
 				'icon'       => Settings::fetch( 'cart_icon_style', 'bag' ),
