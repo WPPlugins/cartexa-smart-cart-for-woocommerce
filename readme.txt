@@ -1,28 +1,22 @@
-=== Cartexa – Smart Cart for WooCommerce ===
-Contributors: webtendhq, devhasib
+=== Cartexa – Side Cart & Floating Cart for WooCommerce ===
+Contributors: webtendhq,devhasib
 Tags: woocommerce cart, side cart, ajax cart, sliding cart, mini cart
-Requires at least: 7.0
-Tested up to: 7.1
-Requires PHP: 8.1
-Stable tag: 1.0.2
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 WC requires at least: 7.0
 WC tested up to: 11.3
 
-
-Smart AJAX side cart for WooCommerce with cross-sells, free shipping progress, coupons, save for later, and conversion tools.
-
+AJAX side cart for WooCommerce: sliding drawer or popup, cross-sell slider, free shipping bar, coupon box, save for later and more. No jQuery.
 
 == Description ==
 
-**Cartexa – Smart Cart for WooCommerce** transforms the default WooCommerce shopping cart into a modern, convenient shopping experience with an AJAX-powered side cart, smart cart features, and product recommendations.
+**Cartexa – Smart Cart** replaces the default WooCommerce cart redirect with a smooth, instant AJAX experience that keeps shoppers on the page and moving toward checkout.
 
-Instead of redirecting customers to the cart page after adding a product, Cartexa keeps them shopping with a smooth sliding cart drawer or centered popup. Customers can update quantities, remove products, apply coupons, save items for later, and discover relevant cross-sell products without leaving the current page.
-
-Whether you run a fashion store, electronics shop, beauty store, or general WooCommerce business, Cartexa helps create a better shopping cart experience.
-
-**12 Independent Modules. One Lightweight WooCommerce Cart Plugin.**
+12 independent modules. One lightweight plugin. Works with any theme — No jQuery dependency, zero page reloads.
 
 🎥 **See Cartexa in Action:**
 
@@ -30,387 +24,196 @@ https://youtu.be/5X_ZIH_6OtM?si=dFmSGuFozEJiP_FU
 
 📖 [View Documentation](https://webtend.net/docs/cartexa-doc.html) | 🌐 [WebTend](https://webtend.net/)
 
+= 🛒 Cart Modules =
 
-= Why Choose Cartexa? =
-
-* **AJAX Side Cart:** Let customers manage their shopping cart without page reloads.
-* **Smart Cross-sells:** Display relevant WooCommerce cross-sell products inside the cart.
-* **Flexible Cart Design:** Choose between a sliding drawer and a centered popup.
-* **Free Shipping Progress:** Encourage customers to reach your free shipping threshold.
-* **Built-in Coupon Box:** Apply and remove discount coupons directly inside the cart.
-* **Save for Later:** Let shoppers save products and return to them later.
-* **Conversion Tools:** Add trust badges, stock messages, and cart notifications.
-* **Lightweight Performance:** Built with vanilla JavaScript and no jQuery dependency.
-
-= 🛒 AJAX Side Cart & Cart Experience =
-
-**Side Cart – Sliding Cart Drawer**
-
-Replace the standard WooCommerce cart redirect with a responsive AJAX side cart. The cart drawer opens automatically when customers add products or manually through a cart icon.
-
-Features include:
-
-* Slide-in drawer from the left or right.
-* Live cart quantity updates.
-* AJAX product removal.
-* Real-time subtotal and cart totals.
-* Sale prices and savings badges.
-* WooCommerce notices inside the drawer.
-* Coupon discounts and final total display.
-* Cart refresh when switching browser tabs.
+**Side Cart (AJAX Drawer)**
+A smooth slide-in drawer from the right or left edge. Opens on add-to-cart, icon click, or both. Live quantity controls, item removal, and real-time subtotal — all without a page reload. Shows sale prices, savings badges, and WooCommerce notices inside the drawer.
 
 **Style & Layout**
-
-Customize the appearance of your WooCommerce side cart.
-
-* Choose a sliding side drawer or centered popup.
-* Adjust corner radius and button shape.
-* Customize shadows and typography.
-* Inherit fonts from your active theme or use system fonts.
-* Enable full-width cart layout on mobile devices.
-* Preview design changes in the admin panel.
+Choose a side drawer or a centered popup, then adjust corner radius, button shape, shadow and font (system or inherited from your theme) with a live preview. Full width on phones.
 
 **Floating Cart Button**
+A persistent floating action button (FAB) fixed to a corner of the screen (off by default — switch it on under Cartexa → Floating Cart). Live item count badge. Hides automatically on cart and checkout pages.
 
-Keep a floating shopping cart accessible while customers browse your store.
+**Mini Cart — Shortcode + Widget**
+Place `[cartexa_cart_icon]` anywhere with a shortcode, or add the Cartexa Cart Icon widget to any widget area. Three icon styles: Bag, Basket, Trolley.
 
-* Fixed floating cart button.
-* Live cart item count.
-* Customizable screen position.
-* Automatic visibility handling on cart and checkout pages.
-* Optional activation.
+**Block Theme Support — Cart Icon Block + Mini-Cart Block**
+Using a block (Full Site Editing) theme? Add the **Cartexa Cart Icon** block to your header or any template, with a choice of icon, optional text label and the usual colour/spacing controls. If your header already uses the WooCommerce **Mini-Cart** block, Cartexa can make it open the Cartexa side cart instead (Cartexa → Cart Icon → "Use Cartexa for the WooCommerce Mini-Cart block"). Cart and Checkout block pages keep their normal behaviour.
 
-**Mini Cart – Shortcode & Widget**
+**Nav Menu Cart Icon**
+Automatically inject the cart icon into any registered WordPress navigation menu — no shortcode or widget needed.
 
-Add a WooCommerce cart icon anywhere on your website.
+= 🚀 Conversion Modules =
 
-Use the shortcode:
+**Cross-sell Slider**
+Recommends products inside the cart and adds them in one click. Uses the cross-sells you set on your products (then upsells, then optionally related products). Products already in the cart, out of stock or hidden are skipped.
 
-[cartexa_cart_icon]
-
-Or add the Cartexa Cart Icon widget to a supported widget area.
-
-Choose from three cart icon styles: Bag, Basket, and Trolley.
-
-**Navigation Menu Cart Icon**
-
-Automatically add a cart icon to registered WordPress navigation menus without requiring a shortcode or widget.
-
-= 🚀 Smart Cart & Conversion Modules =
-
-**Cross-sell Slider – Product Recommendations**
-
-Show relevant product recommendations directly inside the WooCommerce side cart.
-
-Cartexa uses your existing WooCommerce product relationships:
-
-* Cross-sell products first.
-* Upsell products as a fallback.
-* Related products as an optional fallback.
-
-Customers can add recommended products with one click.
-
-The recommendation system automatically skips products that are already in the cart, hidden products, and unavailable products.
-
-This helps customers discover additional products while creating opportunities to increase average order value.
-
-**Coupon Box – WooCommerce Coupons**
-
-Allow customers to manage discount codes without leaving the cart drawer.
-
-* Apply WooCommerce coupon codes.
-* Remove applied coupons.
-* Display discount information.
-* Refresh cart totals after coupon changes.
-* Show relevant WooCommerce notices.
+**Coupon Box**
+Let customers apply and remove WooCommerce coupon codes without leaving the drawer, with the discount shown instantly.
 
 **Save for Later**
-
-Give customers a convenient way to save products instead of removing them permanently.
-
-* Move products from cart to saved items.
-* Restore saved products to the cart.
-* Keep saved items for logged-in customers.
-* Merge guest saved items when a guest customer logs in.
+Shoppers move items out of the cart and bring them back later. Saved items are kept for logged-in customers and merged when a guest logs in.
 
 **Free Shipping Progress Bar**
-
-Encourage customers to reach your WooCommerce free shipping threshold.
-
-* Automatically detect the minimum order amount from the WooCommerce Free Shipping method.
-* Support a custom shipping threshold.
-* Display remaining spending amount.
-* Update progress automatically when the cart changes.
-* Customize progress messages with the `{amount}` placeholder.
+Show customers exactly how close they are to qualifying for free shipping. Reads the minimum order amount of your WooCommerce Free Shipping method for the shopper's zone (or use your own amount), and updates live as the cart changes. Custom messages with `{amount}` placeholder.
 
 **Trust Badges**
-
-Display reassuring messages inside the cart drawer.
-
-Available default messages:
-
-* Secure Checkout.
-* Easy Returns.
-* Fast Shipping.
-* 24/7 Support.
-
-Includes two customizable text slots.
+Reassurance icons inside the drawer — Secure Checkout, Easy Returns, Fast Shipping, 24/7 Support — plus two custom text slots.
 
 **Stock Scarcity Messages**
-
-Display low-stock messages using actual WooCommerce inventory data.
-
-* Configurable low-stock threshold.
-* Dynamic stock quantity.
-* Custom message template.
-* `{qty}` placeholder support.
+Low-stock warnings on cart items using real WooCommerce stock data. Configurable threshold and message template with `{qty}` placeholder.
 
 **Toast Notifications**
-
-Display lightweight cart notifications when customers add products.
-
-* Product thumbnail.
-* Added-to-cart message.
-* View Cart link.
-* Configurable auto-dismiss duration.
-* Four notification positions.
+Non-blocking "Added to cart!" notifications with product thumbnail and View Cart link. Auto-dismiss with configurable duration. Four position options.
 
 **Undo Remove Item**
+When a customer clicks the remove button, the item is removed and a countdown "Undo" toast appears; clicking Undo restores the item through WooCommerce. Configurable undo window (3–10 seconds).
 
-Allow customers to restore accidentally removed cart items.
+= ⚡ Performance =
 
-* Remove items instantly.
-* Display an Undo notification.
-* Restore items through WooCommerce cart functionality.
-* Configurable undo countdown from 3 to 10 seconds.
+* **No jQuery dependency** — pure vanilla ES6 throughout
+* **Module-level loading** — disabled modules register zero hooks and load zero assets
+* **Smart enqueue** — CSS/JS and the drawer markup load only where needed: WooCommerce pages, or pages that use the floating cart, nav menu icon, shortcode or widget
+* **Single AJAX call** — one request refreshes the entire cart state
+* **WooCommerce Blocks** — Cart and Checkout Blocks compatible (Level 1 + Level 2 support)
 
-= ⚡ Performance & Compatibility =
+= 🔧 Developer Features =
 
-Cartexa is designed to provide a lightweight WooCommerce cart experience.
-
-* No jQuery dependency.
-* Pure vanilla JavaScript ES6 frontend.
-* Independent, toggleable modules.
-* Conditional CSS and JavaScript loading.
-* Cart markup loaded only when required.
-* Single AJAX request for complete cart state refresh.
-* WooCommerce Cart and Checkout Blocks integration.
-* HPOS compatibility declaration.
-* Theme-friendly frontend implementation.
-
-Disabled modules are designed to avoid unnecessary hooks and frontend assets.
-
-= 🔧 Developer-Friendly Features =
-
-Cartexa includes extension points for developers and agencies.
-
-* PSR-4 namespaced PHP under `Cartexa\`.
-* 25+ action and filter hooks.
-* Theme template overrides.
-* Public JavaScript API.
-* Custom DOM events.
-* Settings export and import.
-* WooCommerce integration.
-* Vanilla JavaScript frontend.
-
-**Public JavaScript API**
-
-```javascript
-window.Cartexa.open();
-window.Cartexa.close();
-window.Cartexa.refresh();
-window.Cartexa.getData();
-```
-
-**Custom DOM Events**
-
-Examples include:
-
-```javascript
-cartexa:drawer:open
-cartexa:cart:refreshed
-```
-
-**Theme Template Overrides**
-
-Copy supported template files into:
-
-```text
-your-theme/cartexa-smart-cart/
-```
-
-Refer to the documentation for available hooks, filters, events, and template override instructions.
-
-= 🛍️ Who Should Use Cartexa? =
-
-Cartexa is suitable for:
-
-* Fashion and clothing stores.
-* Electronics and gadget stores.
-* Beauty and cosmetics shops.
-* Home and lifestyle stores.
-* General WooCommerce stores.
-* WooCommerce developers and agencies.
-
-Improve your store's cart experience with a modern AJAX shopping cart and useful conversion tools.
+* PSR-4 namespaced PHP under `Cartexa\`
+* 25+ action and filter hooks for extensibility
+* Theme template overrides: copy to `{theme}/cartexa-smart-cart/`
+* Public JS API: `window.Cartexa.open()`, `.close()`, `.refresh()`, `.getData()`
+* Custom DOM events: `cartexa:drawer:open`, `cartexa:cart:refreshed`, and more
+* HPOS (High-Performance Order Storage) compatibility declared
+* Cart Refresh on Tab Focus — prevents stale cart data when switching browser tabs
+* Export / Import settings — backup and copy configuration between sites
 
 == Installation ==
 
-1. Install and activate WooCommerce.
-2. Go to Plugins → Add New → Upload Plugin.
-3. Upload `cartexa-smart-cart-for-woocommerce.zip`.
-4. Click Install Now and activate Cartexa.
-5. Open Cartexa from your WordPress admin dashboard.
-6. Enable the cart modules you want to use.
-7. Configure your side cart, floating cart, and conversion settings.
-
-To display a cart icon in your header, use the `[cartexa_cart_icon]` shortcode, the Cartexa Cart Icon widget, or the Navigation Menu module.
+1. Go to **Plugins → Add New → Upload Plugin**
+2. Select `cartexa-smart-cart-for-woocommerce.zip` and click **Install Now**
+3. Click **Activate Plugin**
+4. Navigate to **Cartexa** in the WordPress admin sidebar
+5. Enable the modules you want from the left sidebar navigation
+6. Add `[cartexa_cart_icon]` to your header, or use the widget, or enable the Nav Menu module
 
 == Frequently Asked Questions ==
 
-= What is Cartexa for WooCommerce? =
+= Does Cartexa work with my theme? =
+Yes. Cartexa injects all frontend UI via `wp_footer` — it does not override any WooCommerce templates. Tested with a classic theme (Twenty Twenty-One) and a block theme (Twenty Twenty-Five); it is built to work with any standards-compliant theme. If a theme's own button styles affect the drawer, please let us know in the support forum.
 
-Cartexa is a WooCommerce smart cart plugin that adds an AJAX-powered side cart, mini cart, floating cart, cross-sell recommendations, coupon management, and cart conversion features.
+= I use a block theme. How do I add the cart icon? =
+Open the Site Editor, edit your header and insert the **Cartexa Cart Icon** block. If your header already contains the WooCommerce Mini-Cart block, leave it as it is: Cartexa makes it open the Cartexa side cart (you can switch this off under Cartexa → Cart Icon).
 
-= Does Cartexa replace the default WooCommerce cart? =
+= Does it require jQuery? =
+No. The entire frontend codebase is pure vanilla JavaScript (ES6). There is no jQuery dependency; if jQuery is present, Cartexa listens to WooCommerce's jQuery events through a small bridge.
 
-Cartexa improves the default cart interaction by providing an AJAX side cart or popup. Customers can manage cart items without being redirected to another page.
+= How do I add the cart icon to my header? =
+Three ways: (1) Shortcode `[cartexa_cart_icon]` in any shortcode-ready location. (2) The Cartexa Cart Icon widget in Appearance → Widgets. (3) Enable Settings → Nav Menu to auto-inject into your navigation menu.
 
-= Does Cartexa require jQuery? =
+= Can I enable all modules at once? =
+Yes. Each module is independently toggleable and has zero overhead when disabled.
 
-No. Cartexa uses vanilla JavaScript ES6 and has no jQuery dependency. When jQuery is present, a small compatibility bridge listens to WooCommerce events where needed.
+= Does it work with variable products? =
+Yes. The product page add-to-cart button works once a variation is chosen, and the chosen attributes are shown in the drawer.
 
-= Does Cartexa work with any WordPress theme? =
+= Can I use a popup instead of a side drawer? =
+Yes. Go to Cartexa → Style & Layout and choose "Centered popup". Corner radius, button shape, shadow and font can be adjusted there too.
 
-Cartexa is designed to work with standard-compliant WordPress themes. It injects its frontend interface through WordPress hooks instead of replacing WooCommerce templates. Theme-specific CSS conflicts may still require adjustments.
+= Where do the cross-sell products come from? =
+From the "Cross-sells" you set on a product (Product data → Linked products). If the cart items have none, upsells are used, and then related products if you leave that option on.
 
-= Can I use a popup instead of a sliding cart drawer? =
+= Is HPOS supported? =
+Yes. Cartexa declares full High-Performance Order Storage compatibility. All cart operations use `WC()->cart` — no direct order table queries.
 
-Yes. Open Cartexa → Style & Layout and choose the Centered Popup layout. You can also customize corner radius, button shape, shadow, and typography.
+= Does it work with WooCommerce Cart and Checkout Blocks? =
+Yes. Cartexa implements Level 1 (JS store API events) and Level 2 (Block page detection) support. The drawer and floating button automatically adjust their behavior on Block-based cart and checkout pages.
 
-= How do I add a WooCommerce cart icon to my header? =
+= What happens to settings if I deactivate the plugin? =
+Settings are preserved on deactivation. Only deleting the plugin triggers `uninstall.php` which removes all plugin data from the database.
 
-You have three options:
-
-1. Use `[cartexa_cart_icon]` in a shortcode-compatible location.
-2. Add the Cartexa Cart Icon widget.
-3. Enable the Nav Menu Cart Icon module.
-
-= Does Cartexa support variable products? =
-
-Yes. Customers can add a variable product after selecting a valid variation. Selected variation attributes are displayed in the cart drawer.
-
-= How do cross-sell recommendations work? =
-
-Cartexa uses WooCommerce product relationships. It first checks cross-sell products, then upsells, and optionally related products. Products already in the cart or unavailable products are skipped.
-
-= Can customers apply coupons inside the side cart? =
-
-Yes. The built-in Coupon Box allows customers to apply and remove WooCommerce coupon codes directly inside the drawer.
-
-= Can customers save products for later? =
-
-Yes. Customers can move products into a saved list and restore them later. Logged-in customers' saved items are retained, and guest items are merged when they log in.
-
-= How does the free shipping progress bar work? =
-
-Cartexa can automatically detect the minimum order amount configured in your WooCommerce Free Shipping method for the customer's shipping zone. Alternatively, you can configure a custom threshold.
-
-= Does Cartexa support WooCommerce Cart and Checkout Blocks? =
-
-Cartexa includes integration for WooCommerce Cart and Checkout Blocks, using Store API events and block page detection. Test compatibility with your specific WooCommerce and block configuration.
-
-= Is Cartexa HPOS compatible? =
-
-Cartexa declares compatibility with WooCommerce High-Performance Order Storage (HPOS). Its cart functionality uses WooCommerce cart APIs rather than directly querying order tables.
-
-= Can I disable individual modules? =
-
-Yes. Each supported module has an independent toggle in the Cartexa settings panel.
-
-= Does deactivating Cartexa delete my settings? =
-
-No. Plugin settings are preserved when you deactivate Cartexa. Deleting the plugin triggers its uninstall routine, which removes plugin data according to the uninstall implementation.
-
-= Can I export settings to another website? =
-
-Yes. Use the Export / Import section to download a JSON backup of your configuration and import it on another installation.
-
-= Where can I find Cartexa documentation? =
-
-Visit:
-
-https://webtend.net/docs/cartexa-doc.html
+= Can I export my settings to another site? =
+Yes. Go to Cartexa → Export / Import in the admin panel to download a JSON backup of your settings or import them on another site.
 
 == Screenshots ==
 
-1. AJAX side cart drawer with product items, quantity controls, prices, savings badges, and trust badges.
-2. Floating WooCommerce cart button with live item count and toast notification.
-3. Smart cross-sell slider, free shipping progress bar, and coupon box.
-4. Cartexa admin dashboard with organized settings navigation and module controls.
-5. Cartexa conversion modules and configuration overview.
+1. AJAX side cart drawer — items, quantity controls, sale prices, savings badges, and trust badges.
+2. Floating cart button (FAB) with live badge count and add-to-cart toast notification.
+3. Free shipping progress bar, coupon box, and trust badges — conversion modules.
+4. Admin settings panel — left sidebar navigation with toggle controls.
+5. All active modules overview.
 
 == Changelog ==
 
+= 1.0.3 =
+* Improved: Settings menu reorganised from 16 entries to 7 (Side Cart, Floating Cart, Style & Layout, Sales Modules, Cart Icons, Notifications, Advanced & Tools) using sub-tabs and a card grid for the sales modules. The Save Changes button now sits in a sticky bar at the top right, so it is always visible. Old settings links keep working.
+* New: **Cartexa Cart Icon** block for block themes and the Site Editor — icon style, optional label, colour and spacing controls, live item-count badge.
+* New: WooCommerce **Mini-Cart block** integration — the Mini-Cart button in a block-theme header now opens the Cartexa side cart (setting: Cartexa → Cart Icon; on by default, not applied on Cart/Checkout block pages).
+* New: Cartexa CSS/JS and the drawer now load on any page that shows the Cart Icon block or the Mini-Cart block, including headers built in the Site Editor.
+* Improved: The Mini-Cart block badge stays in sync when items are changed inside the Cartexa drawer.
+* Fix: The widget's "Show label" option never showed the label.
+
 = 1.0.2 =
-* Improved: Settings menu reorganized from 16 entries to 7 using sub-tabs and a card grid for sales modules.
-* Improved: Sticky Save Changes bar for easier settings management.
-* Tweak: Floating Cart is now disabled by default to reduce unnecessary asset loading.
-* New: Cross-sell slider with one-click add-to-cart.
-* New: Style & Layout settings with drawer and popup options, design customization, and live preview.
-* Improved: Automatic free shipping threshold detection from WooCommerce shipping zones.
-* Fixed: Admin styles and scripts not loading correctly on Cartexa settings pages.
-* Fixed: Broken Side Cart settings markup and tab field visibility.
-* Fixed: Undo Remove, Toast Notifications, and Nav Menu settings not being passed to frontend scripts.
-* Fixed: Undo Remove now restores items through WooCommerce.
-* Fixed: Save for Later and coupon actions refresh cart state correctly.
-* Fixed: Expired AJAX security token handling.
-* Fixed: Product names containing special characters being double-encoded.
-* Fixed: Cart drawer markup and frontend asset loading conditions.
-* Fixed: Theme button and input styling conflicts inside the drawer.
-* Fixed: Incorrect add-to-cart notification behavior during cart refresh.
-* Fixed: Cart icon enable/disable setting.
-* Fixed: Uninstall cleanup for saved-for-later lists.
+* Tweak: The floating cart button is now off by default, so Cartexa loads its CSS/JS only where it is needed.
+* New: Cross-sell slider in the drawer with one-click add (cross-sells, then upsells, then optional related products).
+* New: Style & Layout tab — side drawer or centered popup, corner radius, button shape, shadow, font, full width on mobile, and a live preview.
+* New: Free shipping bar now really auto-detects the threshold from your WooCommerce Free Shipping method, and updates live when the cart changes.
+* Fix: JavaScript syntax error that stopped the whole cart script from running.
+* Fix: Plugin could trigger a fatal error on activation (Save for Later class was not loadable).
+* Fix: Saving one settings tab reset the settings of every other tab.
+* Fix: Admin stylesheet and script were never loaded on the Cartexa settings screens.
+* Fix: The Side Cart settings screen printed broken markup and hid the other tabs' fields.
+* Fix: Undo Remove, Toast notifications and Nav Menu settings were not passed to the script, so those features did nothing. Undo now restores the item through WooCommerce itself.
+* Fix: Scarcity messages and the Save for Later button disappeared after the first cart update.
+* Fix: Save for Later, coupon actions and the cart did not refresh the drawer after changes; the saved nonce was never renewed.
+* Fix: Cart requests now retry once with a fresh security token when the token on a long-cached page has expired (previously the drawer stopped working until the page was reloaded).
+* Fix: Product names containing characters such as "&" were shown double-encoded in the drawer.
+* Fix: Drawer markup was printed on pages where its CSS/JS was not loaded; both now follow the same rule.
+* Fix: Buttons and fields inside the drawer picked up button styles from some themes.
+* Fix: The "Added to cart" notice appeared after every cart refresh and could cover the open drawer; it now shows only for a real add-to-cart when the drawer does not open by itself.
+* Fix: The "Enable cart icon" setting had no effect; it now switches the shortcode and the widget.
+* Fix: Uninstall now also removes saved-for-later lists.
 
 = 1.0.1 =
-* New: Save for Later functionality.
-* New: Coupon Box for applying and removing WooCommerce coupons.
-* Fixed: Single product add-to-cart form submission.
-* Improved: Variable product add-to-cart handling.
-* Fixed: WooCommerce jQuery event compatibility bridge.
-* Fixed: Frontend asset loading on pages using floating cart, navigation menu, or shortcode.
-* Improved: Server-side quantity validation.
-* Improved: WordPress.org plugin tags and product naming.
+* New: Save for Later — move cart items to a saved list and restore anytime
+* New: Coupon Box — apply and remove WooCommerce coupon codes inside the drawer (free)
+* Fix: Single product add-to-cart — `FormData(form, submitter)` now used so `add-to-cart=ID` is included in POST; WC error notices checked in response HTML (HTTP 200 alone is not sufficient)
+* Fix: Variable products — listener no longer wired at init based on `.disabled` class; drawer correctly intercepts first valid variation selection
+* Fix: Shop/archive pages — jQuery bridge installed so WooCommerce `$(body).trigger('added_to_cart')` reaches vanilla JS listeners; drawer opens on all page types
+* Fix: Blog/page assets — force-load when Floating Cart, Nav Menu, or Shortcode module is active, preventing unstyled markup
+* Fix: Server-side qty validation uses `get_max_purchase_quantity()` (respects sold-individually, backorders, third-party limits) and runs `woocommerce_update_cart_validation` filter before `set_quantity()`
+* Tweak: Plugin name and tags updated for better WP.org search visibility
+* Tweak: "Zero jQuery" corrected to "No jQuery dependency" — jQuery bridge used when present
 
 = 1.0.0 =
 * Initial release.
-* AJAX Side Cart Drawer.
-* Floating Cart Button.
-* Navigation Menu Cart Icon.
-* Free Shipping Progress Bar.
-* Trust Badges.
-* Stock Scarcity Messages.
-* Toast Notifications.
-* Undo Remove Item.
-* Cart savings and discount display.
-* WooCommerce notices inside the drawer.
-* Settings Export / Import.
-* Cart refresh on browser tab focus.
-* WooCommerce Blocks integration.
-* HPOS compatibility declaration.
-* PSR-4 namespaced PHP architecture.
-* Developer hooks and filters.
-* Public JavaScript API.
-* Custom DOM events.
-* Translation-ready interface.
+* 8 conversion modules: Side Cart Drawer, Floating Cart (FAB), Nav Menu Cart Icon, Free Shipping Bar, Trust Badges, Stock Scarcity Messages, Toast Notifications, Undo Remove.
+* Show sale price and savings badge on cart items inside the drawer.
+* WooCommerce notices displayed inside the drawer (error, success, info).
+* Discount and final total rows in the drawer footer when coupons are applied.
+* Export / Import settings as JSON — backup and copy between sites.
+* Cart Refresh on Tab Focus — auto-syncs cart state when switching browser tabs.
+* WooCommerce Blocks support — Level 1 (Store API events) and Level 2 (Block page detection).
+* No jQuery dependency — pure vanilla ES6 throughout.
+* HPOS and Cart/Checkout Blocks compatibility declared.
+* PSR-4 namespaced PHP under Cartexa\, 25+ hooks, theme template overrides.
+* Public JS API (window.Cartexa) and 8 custom DOM events.
+* Translation-ready — .pot file included with 200+ strings.
+* Left sidebar admin panel.
 
 == Upgrade Notice ==
 
+= 1.0.3 =
+Adds block-theme support: a Cartexa Cart Icon block and Mini-Cart block integration. On block themes, the header's Mini-Cart button now opens the Cartexa side cart (can be switched off under Cartexa → Cart Icon).
+
 = 1.0.2 =
-Recommended update. Adds the cross-sell slider and customizable cart layouts, improves shipping progress detection, reorganizes settings, and fixes several cart interaction and frontend issues.
+Important update: fixes a script error and a settings-saving bug, makes Undo Remove and Toast notifications work, and adds a cross-sell slider and a Style & Layout tab.
 
 = 1.0.1 =
-Adds Save for Later and Coupon Box functionality, with improvements to variable products and AJAX cart handling.
+Adds Save for Later and free Coupon Box inside the drawer. Recommended update.
+
+
 
 = 1.0.0 =
-Initial release of Cartexa – Smart Cart for WooCommerce.
+Initial release.

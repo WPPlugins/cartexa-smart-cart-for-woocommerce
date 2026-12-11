@@ -853,26 +853,45 @@ input#submit.cartexa-save-btn {
 	background: linear-gradient(135deg, var(--ca-violet) 0%, #a78bfa 100%) !important;
 	border-color: var(--ca-violet) !important;
 	color: #fff !important;
-	padding: 9px 24px !important;
-	height: auto !important;
-	font-size: 13.5px !important;
+	/* Compact, fixed-height button. WP's .button sets line-height ≈ 2.15 and
+	   min-height 30px, so vertical padding must be 0 or the button balloons. */
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 0 18px !important;
+	height: 34px !important;
+	min-height: 34px !important;
+	line-height: 1 !important;
+	font-size: 13px !important;
 	font-weight: 600 !important;
 	border-radius: var(--ca-radius-full) !important;
 	text-shadow: none !important;
-	box-shadow: 0 2px 10px rgba(124,58,237,.30) !important;
+	box-shadow: 0 1px 6px rgba(124,58,237,.28) !important;
 	transition: all var(--ca-dur) !important;
 	cursor: pointer;
 	letter-spacing: 0.01em;
+	white-space: nowrap;
 }
 
 .cartexa-save-btn.button-primary:hover {
 	background: linear-gradient(135deg, var(--ca-violet-dark) 0%, var(--ca-violet) 100%) !important;
 	border-color: var(--ca-violet-dark) !important;
 	transform: translateY(-1px);
-	box-shadow: 0 4px 16px rgba(124,58,237,.40) !important;
+	box-shadow: 0 3px 10px rgba(124,58,237,.36) !important;
 }
 
 .cartexa-save-btn.button-primary:active { transform: translateY(0); }
+
+.cartexa-save-btn.button-primary:focus-visible {
+	outline: 2px solid var(--ca-violet);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cartexa-save-btn.button-primary { transition: none !important; }
+	.cartexa-save-btn.button-primary:hover { transform: none; }
+}
 
 /* ============================================================
    18. SETTINGS FORM — hide WP table markup

@@ -35,6 +35,12 @@ class Assets {
 	/** @var Assets|null */
 	private static ?Assets $instance = null;
 
+	/** @var bool A block/module asked for the assets on this page. */
+	private static bool $forced = false;
+
+	/** @var bool Assets were already enqueued during this request. */
+	private static bool $enqueued = false;
+
 	public static function instance(): self {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -60,13 +66,38 @@ class Assets {
 	 * @return void
 	 */
 	public function enqueue_frontend(): void {
-		if ( ! $this->should_load_frontend() ) {
+		if ( self::$enqueued || ! self::should_load_frontend() ) {
 			return;
 		}
+		self::$enqueued = true;
 
 		$this->register_styles();
 		$this->register_scripts();
 		$this->localize();
+	}
+
+	/**
+	 * Ask for the Cartexa assets (and drawer markup) on the current page.
+	 *
+	 * Used by blocks whose position is only known at render time (for example
+	 * the Cart Icon block or the WooCommerce Mini-Cart block in a header
+	 * template part). Safe to call more than once; ignored in admin and REST
+	 * requests such as the block editor preview.
+	 *
+	 * @since 1.0.3
+	 * @return void
+	 */
+	public static function force_load(): void {
+		if ( is_admin() || wp_doing_ajax() || wp_is_serving_rest_request() ) {
+			return;
+		}
+
+		self::$forced = true;
+
+		// Already past wp_enqueue_scripts? Enqueue now (prints in the footer).
+		if ( did_action( 'wp_enqueue_scripts' ) ) {
+			self::instance()->enqueue_frontend();
+		}
 	}
 
 	/**
@@ -77,6 +108,11 @@ class Assets {
 	public static function should_load_frontend(): bool {
 		if ( is_admin() && ! wp_doing_ajax() ) {
 			return false;
+		}
+
+		// A block (Cart Icon / Mini-Cart takeover) is rendered on this page.
+		if ( self::$forced ) {
+			return true;
 		}
 
 		// Global load setting — user opted in to load everywhere.
@@ -393,6 +429,9 @@ class Assets {
 			'cartUrl'          => esc_url( wc_get_cart_url() ),
 			'checkoutUrl'      => esc_url( wc_get_checkout_url() ),
 
+			// Mini-Cart block takeover (v1.0.3).
+			'miniCartBlock'    => Block::is_mini_cart_takeover_enabled(),
+
 			// Block page detection flags — used by JS Level 2 Block support.
 			'isCartPage'       => is_cart(),
 			'isCheckoutPage'   => is_checkout(),
@@ -402,6 +441,15 @@ class Assets {
 
 			// WooCommerce flags.
 			'redirectToCart'   => $redirect_to_cart,
+
+			// Skip the page-load cart request when WooCommerce reports an empty cart.
+			/**
+			 * Filter: return false to always refresh the cart on page load.
+			 *
+			 * @since 1.0.3
+			 * @param bool $lazy Default true.
+			 */
+			'lazyInit'         => (bool) apply_filters( 'cartexa_lazy_initial_refresh', true ),
 
 			// Debug.
 			'debug'            => $s->get_bool( 'enable_debug_mode' ),

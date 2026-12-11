@@ -1,17 +1,17 @@
 <?php
 /**
- * Plugin Name:       Cartexa – Smart Cart for WooCommerce
+ * Plugin Name:       Cartexa – Side Cart & Floating Cart for WooCommerce
  * Plugin URI:        https://wordpress.org/plugins/cartexa-smart-cart-for-woocommerce/
  * Description:       Modern AJAX side cart for WooCommerce — slide-in drawer, floating cart button, free shipping bar, trust badges, scarcity messages & more. No jQuery dependency. Lightweight & conversion-focused.
- * Version:           1.0.2
+ * Version:           1.0.3
  * Author:            WebTend
  * Author URI:        https://webtend.net/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       cartexa-smart-cart-for-woocommerce
  * Domain Path:       /languages
- * Requires at least: 7.0
- * Requires PHP:      8.1
+ * Requires at least: 6.5
+ * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 7.0
  * WC tested up to:   11.3
@@ -26,14 +26,14 @@ if ( defined( 'CARTEXA_VERSION' ) ) {
 }
 
 // ── Constants ──────────────────────────────────────────────────────────────
-define( 'CARTEXA_VERSION',  '1.0.2' );
+define( 'CARTEXA_VERSION',  '1.0.3' );
 define( 'CARTEXA_FILE',     __FILE__ );
 define( 'CARTEXA_PATH',     plugin_dir_path( __FILE__ ) );
 define( 'CARTEXA_URL',      plugin_dir_url( __FILE__ ) );
 define( 'CARTEXA_SLUG',     'cartexa-smart-cart' );
 define( 'CARTEXA_BASENAME', plugin_basename( __FILE__ ) );
-define( 'CARTEXA_MIN_PHP',  '8.1' );
-define( 'CARTEXA_MIN_WP',   '7.0' );
+define( 'CARTEXA_MIN_PHP',  '7.4' );
+define( 'CARTEXA_MIN_WP',   '6.5' );
 define( 'CARTEXA_MIN_WC',   '7.0' );
 
 // ── HPOS + Blocks Compatibility ────────────────────────────────────────────

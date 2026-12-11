@@ -129,11 +129,24 @@
 /* No animation */
 .cartexa-drawer--anim-none { transition: none !important; }
 
+/* Closed drawer: take it out of the tab order and the accessibility tree.
+   `visibility` flips AFTER the slide/fade-out finishes (delay = duration),
+   and immediately when opening (the open state has no visibility transition). */
+.cartexa-drawer:not(.is-open):not(.cartexa-drawer--anim-none) {
+	visibility: hidden;
+	transition-property: transform, opacity, visibility !important;
+	transition-duration: var(--cartexa-dur), var(--cartexa-dur), 0s !important;
+	transition-delay: 0s, 0s, var(--cartexa-dur) !important;
+	transition-timing-function: var(--cartexa-ease) !important;
+}
+.cartexa-drawer.cartexa-drawer--anim-none:not(.is-open) { visibility: hidden; }
+
 /* Body scroll lock */
 body.cartexa-enabled.cartexa-drawer-active { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
 	.cartexa-drawer, .cartexa-overlay { transition: none !important; }
+	.cartexa-drawer:not(.is-open):not(.cartexa-drawer--anim-none) { transition: none !important; }
 }
 
 /* ============================================================

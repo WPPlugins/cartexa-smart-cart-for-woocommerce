@@ -97,6 +97,31 @@ class Ajax {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Copy of the WooCommerce notices currently queued in the session.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function snapshot_notices(): array {
+		return function_exists( 'wc_get_notices' ) ? (array) wc_get_notices() : array();
+	}
+
+	/**
+	 * Drop notices queued since snapshot_notices() while keeping any that were
+	 * already pending, so an AJAX action never leaks its own "success" message
+	 * onto the next page load.
+	 *
+	 * @param array<string, mixed> $before Result of snapshot_notices().
+	 * @return void
+	 */
+	public static function restore_notices( array $before ): void {
+		if ( function_exists( 'wc_set_notices' ) ) {
+			wc_set_notices( $before );
+		} elseif ( function_exists( 'wc_clear_notices' ) ) {
+			wc_clear_notices();
+		}
+	}
+
 	private function verify_nonce(): void {
 		$nonce = isset( $_POST[ self::NONCE_FIELD ] )
 			? sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) )
@@ -439,8 +464,12 @@ class Ajax {
 			wp_send_json_error( array( 'message' => __( 'Please enter a coupon code.', 'cartexa-smart-cart-for-woocommerce' ) ) );
 		}
 
-		$applied = WC()->cart->apply_coupon( $coupon_code );
+		$notices_before = self::snapshot_notices();
+		$applied        = WC()->cart->apply_coupon( $coupon_code );
 		if ( $applied ) {
+			// WooCommerce queued "Coupon code applied successfully." in the session;
+			// the drawer shows its own message, so don't let it surface on the next page.
+			self::restore_notices( $notices_before );
 			WC()->cart->calculate_totals();
 			wp_send_json_success( array(
 				'message' => sprintf(

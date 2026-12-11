@@ -37,7 +37,10 @@
 	let isOpen      = false;
 	let isLoading   = false;
 	let cartData    = null;
-	let qtyTimer    = null;   // Debounce handle for qty updates.
+	const pendingQty = new Map(); // cart-item key → { timer, qty } (debounced edits not yet sent).
+	let qtyQueue    = Promise.resolve(); // Serialises qty requests so concurrent edits never race on the WC session.
+	let lastOpener  = null;   // Element that opened the drawer; focus returns to it on close.
+	let noticeTimer = null;   // Auto-dismiss handle for the in-drawer notice.
 	let nonceTimer  = null;   // Nonce refresh interval handle.
 	let currentNonce = cfg.nonce || '';
 
@@ -143,6 +146,16 @@
 		nonceTimer = setInterval( refreshNonceNow, INTERVAL_MS );
 	}
 
+	/**
+	 * True when WooCommerce reports items in the cart (cookie set by WC_Cart_Session).
+	 *
+	 * @returns {boolean}
+	 */
+	function hasCartCookie() {
+		const m = document.cookie.match( /(?:^|;\s*)woocommerce_items_in_cart=([^;]*)/ );
+		return !! m && '' !== m[ 1 ] && '0' !== m[ 1 ];
+	}
+
 	/* ─── Loading State ──────────────────────────────────────────── */
 
 	function setLoading( state ) {
@@ -162,7 +175,13 @@
 	async function openDrawer() {
 		if ( ! drawer || isOpen ) return;
 
-		if ( ! cartData ) {
+		// Remember what had focus so it can be restored on close (a11y).
+		const active = document.activeElement;
+		lastOpener = ( active && active !== document.body && ! drawer.contains( active ) ) ? active : null;
+
+		// No data yet, or only the empty placeholder used when the page-load
+		// refresh was skipped (see init()): fetch the real cart first.
+		if ( ! cartData || cartData._seeded ) {
 			await refreshCart();
 		}
 
@@ -197,9 +216,110 @@
 
 		syncTriggerState( false );
 
+		// Return focus to the element that opened the drawer. The closed drawer
+		// is visibility:hidden (see CSS), so focus must not be left inside it.
+		const opener = lastOpener;
+		lastOpener = null;
+		if ( drawer.contains( document.activeElement ) ) {
+			if ( opener && opener.isConnected && typeof opener.focus === 'function' ) {
+				opener.focus();
+			} else if ( document.activeElement && typeof document.activeElement.blur === 'function' ) {
+				document.activeElement.blur();
+			}
+		}
+
 		isOpen = false;
 		log( 'close' );
 		emit( 'drawer:close' );
+	}
+
+	/* ─── In-drawer notices ──────────────────────────────────────── */
+
+	/**
+	 * Decode HTML entities in a server/translation string without ever
+	 * parsing it as markup (a textarea never executes anything).
+	 *
+	 * @param {string} str
+	 * @returns {string}
+	 */
+	function decodeText( str ) {
+		const t = document.createElement( 'textarea' );
+		t.innerHTML = String( str || '' );
+		return t.value;
+	}
+
+	/**
+	 * Show a short message inside the drawer (stock limits, validation
+	 * errors from WooCommerce or third-party plugins, network errors).
+	 * The container is created on demand so theme template overrides of
+	 * cart-drawer.php keep working unchanged.
+	 *
+	 * @param {string} message
+	 * @param {string} type    'error' | 'success' | 'info'.
+	 */
+	function showNotice( message, type = 'error' ) {
+		if ( ! drawer || ! message ) return;
+
+		let box = qs( '.cartexa-drawer__notices', drawer );
+		if ( ! box ) {
+			box = document.createElement( 'div' );
+			box.className = 'cartexa-drawer__notices';
+			box.setAttribute( 'role', 'status' );
+			box.setAttribute( 'aria-live', 'polite' );
+			const body = qs( '.cartexa-drawer__body', drawer );
+			if ( body && body.parentNode ) {
+				body.parentNode.insertBefore( box, body );
+			} else {
+				drawer.appendChild( box );
+			}
+		}
+
+		const note = document.createElement( 'div' );
+		note.className = 'cartexa-notice cartexa-notice--' + type;
+		note.textContent = decodeText( message );
+		box.textContent = '';
+		box.appendChild( note );
+
+		clearTimeout( noticeTimer );
+		noticeTimer = setTimeout( () => { box.textContent = ''; }, 6000 );
+	}
+
+	/** Remove any visible in-drawer notice. */
+	function clearNotice() {
+		clearTimeout( noticeTimer );
+		const box = qs( '.cartexa-drawer__notices', drawer );
+		if ( box ) box.textContent = '';
+	}
+
+	/**
+	 * Re-apply quantities the shopper typed/clicked that have not been sent
+	 * yet, after a re-render replaced the inputs with server values.
+	 */
+	function reapplyPendingQty() {
+		pendingQty.forEach( ( p, key ) => {
+			const input = qs( `.cartexa-qty-input[data-key="${ key }"]`, drawer );
+			if ( input ) input.value = p.qty;
+		} );
+	}
+
+	/**
+	 * Debounce a quantity edit PER cart item, so quick edits on different
+	 * items are all sent (a single shared timer used to drop the first one).
+	 *
+	 * @param {string} key   Cart item key.
+	 * @param {number} qty   New quantity.
+	 * @param {number} delay Debounce in ms.
+	 */
+	function scheduleQty( key, qty, delay ) {
+		const prev = pendingQty.get( key );
+		if ( prev ) clearTimeout( prev.timer );
+
+		const timer = setTimeout( () => {
+			pendingQty.delete( key );
+			updateQty( key, qty );
+		}, delay );
+
+		pendingQty.set( key, { timer, qty } );
 	}
 
 	/**
@@ -264,7 +384,13 @@
 	 * @param {number} qty  New quantity.
 	 * @returns {Promise<void>}
 	 */
-	async function updateQty( key, qty ) {
+	function updateQty( key, qty ) {
+		// Run one request at a time, in the order the shopper made the edits.
+		qtyQueue = qtyQueue.then( () => sendQty( key, qty ) ).catch( () => {} );
+		return qtyQueue;
+	}
+
+	async function sendQty( key, qty ) {
 		const itemEl = qs( `.cartexa-cart-item[data-key="${ key }"]`, drawer );
 		itemEl?.classList.add( 'qty-updating' );
 
@@ -279,23 +405,29 @@
 			if ( res.success ) {
 				cartData = res.data;
 				renderItems( cartData.items, true ); // true = no stagger.
+				reapplyPendingQty();
 				updateSubtotal( cartData.subtotal );
 				updateBadges( cartData.item_count );
+				clearNotice();
 				log( 'qty updated', key, qty );
 				emit( 'cart:qty_updated', { key, qty, cartData } );
 			} else {
 				log( 'qty update failed', res.data );
-				// Restore original qty on failure.
-				if ( itemEl ) {
-					const input = qs( '.cartexa-qty-input', itemEl );
-					if ( input && cartData ) {
-						const original = cartData.items.find( i => i.key === key );
-						if ( original ) input.value = original.qty;
-					}
+				// Roll the UI back to the server state and tell the shopper why
+				// (stock limit, third-party validation, …).
+				if ( cartData ) {
+					renderItems( cartData.items, true );
+					reapplyPendingQty();
 				}
+				showNotice( ( res.data && res.data.message ) || ( cfg.i18n && cfg.i18n.errorGeneric ) || '', 'error' );
 			}
 		} catch ( e ) {
 			log( 'qty error', e );
+			if ( cartData ) {
+				renderItems( cartData.items, true );
+				reapplyPendingQty();
+			}
+			showNotice( ( cfg.i18n && cfg.i18n.errorNetwork ) || '', 'error' );
 			emit( 'cart:error', { action: 'update_qty', key, error: e.message } );
 		} finally {
 			setLoading( false );
@@ -312,6 +444,13 @@
 	 * @returns {Promise<void>}
 	 */
 	async function removeItem( key ) {
+		// A pending quantity edit for an item that is being removed is moot.
+		const pending = pendingQty.get( key );
+		if ( pending ) {
+			clearTimeout( pending.timer );
+			pendingQty.delete( key );
+		}
+
 		const itemEl = qs( `.cartexa-cart-item[data-key="${ key }"]`, drawer );
 
 		if ( itemEl ) {
@@ -330,18 +469,22 @@
 			if ( res.success ) {
 				cartData = res.data;
 				renderItems( cartData.items, true );
+				reapplyPendingQty();
 				updateSubtotal( cartData.subtotal );
 				updateBadges( cartData.item_count );
+				clearNotice();
 				log( 'item removed', key );
 				emit( 'cart:item_removed', { key, cartData } );
 			} else {
 				log( 'remove failed', res.data );
-				// Restore if server rejected.
+				// Restore if server rejected, and say why.
 				if ( cartData ) renderItems( cartData.items, true );
+				showNotice( ( res.data && res.data.message ) || ( cfg.i18n && cfg.i18n.errorGeneric ) || '', 'error' );
 			}
 		} catch ( e ) {
 			log( 'remove error', e );
 			if ( cartData ) renderItems( cartData.items, true );
+			showNotice( ( cfg.i18n && cfg.i18n.errorNetwork ) || '', 'error' );
 			emit( 'cart:error', { action: 'remove_item', key, error: e.message } );
 		} finally {
 			setLoading( false );
@@ -606,6 +749,32 @@
 				count === 1 ? '1 item in cart' : `${ count } items in cart`
 			);
 		} );
+
+		syncWcBlocksStore();
+	}
+
+	/**
+	 * Keep the WooCommerce Mini-Cart block's badge in step with changes made
+	 * through the Cartexa drawer: ask the WC cart store to re-fetch.
+	 * Throttled, and a no-op when the Mini-Cart block is not on the page.
+	 */
+	let lastStoreSync = 0;
+	function syncWcBlocksStore() {
+		if ( ! document.querySelector( '.wp-block-woocommerce-mini-cart' ) ) return;
+		if ( ! window.wp || ! window.wp.data ) return;
+
+		const now = Date.now();
+		if ( now - lastStoreSync < 800 ) return;
+		lastStoreSync = now;
+
+		try {
+			const dispatcher = window.wp.data.dispatch( 'wc/store/cart' );
+			if ( dispatcher && dispatcher.invalidateResolutionForStoreSelector ) {
+				dispatcher.invalidateResolutionForStoreSelector( 'getCartData' );
+			}
+		} catch ( err ) {
+			log( 'WC store sync failed', err );
+		}
 	}
 
 	/* ─── HTML Escape Helpers (client-side safety) ───────────────── */
@@ -658,6 +827,24 @@
 			}
 		} );
 
+		// ── WooCommerce Mini-Cart block (block themes, v1.0.3) ────
+		// Capture phase + stopImmediatePropagation so the block's own
+		// React handler never opens WooCommerce's drawer.
+		const trigger = cfg.drawerTrigger || 'both';
+		if ( cfg.miniCartBlock && ( 'icon_click' === trigger || 'both' === trigger ) ) {
+			on( document, 'click', e => {
+				const btn = e.target.closest && e.target.closest( '.wc-block-mini-cart__button' );
+				if ( ! btn ) return;
+
+				// Leave the native behaviour alone on Cart/Checkout block pages.
+				if ( cartexaIsBlockCartPage() || cartexaIsBlockCheckoutPage() ) return;
+
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				toggleDrawer();
+			}, true );
+		}
+
 		// ── Cross-sell slider (delegated) ─────────────────────────
 		on( drawer, 'click', e => {
 			const add = e.target.closest( 'button.cartexa-cross-sell__add' );
@@ -698,8 +885,7 @@
 			qs( `.cartexa-qty-btn[data-action="plus"][data-key="${ key }"]`, drawer )
 				?.toggleAttribute( 'disabled', qty >= max );
 
-			clearTimeout( qtyTimer );
-			qtyTimer = setTimeout( () => updateQty( key, qty ), 400 );
+			scheduleQty( key, qty, 400 );
 		} );
 
 		// ── Qty input (direct typing) ─────────────────────────────
@@ -713,8 +899,7 @@
 			if ( qty > max ) qty = max;
 			input.value = qty;
 
-			clearTimeout( qtyTimer );
-			qtyTimer = setTimeout( () => updateQty( input.dataset.key, qty ), 600 );
+			scheduleQty( input.dataset.key, qty, 600 );
 		} );
 
 		// ── Remove buttons (delegated) ────────────────────────────
@@ -980,11 +1165,38 @@
 	function init() {
 		if ( ! drawer ) {
 			log( 'Drawer element not found — skipping init.' );
+
+			// Side Cart is off (or its markup is missing) but cart icons (FAB,
+			// shortcode, widget) can still be on the page. Make them useful:
+			// go to the cart page instead of doing nothing. Plain links (the
+			// nav-menu icon) already navigate on their own.
+			on( document, 'click', e => {
+				const icon = e.target.closest && e.target.closest( '.cartexa-cart-icon-trigger' );
+				if ( ! icon || ! cfg.cartUrl ) return;
+				if ( 'A' === icon.tagName && icon.getAttribute( 'href' ) ) return;
+				e.preventDefault();
+				window.location.assign( cfg.cartUrl );
+			} );
 			return;
 		}
 
 		wire();
-		refreshCart();
+
+		// Most visitors have no cart. WooCommerce sets the `woocommerce_items_in_cart`
+		// cookie whenever the cart has items, so without it the page-load request
+		// to admin-ajax.php would only return "empty". Skip it; the drawer fetches
+		// real data when opened, and any add-to-cart event refreshes as before.
+		// Sites can restore the old behaviour with the `cartexa_lazy_initial_refresh` filter.
+		if ( ! cfg.lazyInit || hasCartCookie() ) {
+			refreshCart();
+		} else {
+			cartData = {
+				items: [], item_count: 0, is_empty: true, subtotal: '', subtotal_raw: 0,
+				coupons: [], discount_html: '', shipping_bar: null, cross_sells_html: '',
+				_seeded: true,
+			};
+			log( 'No cart cookie — initial refresh skipped' );
+		}
 		startNonceRefresh();
 
 		log( 'Cartexa initialised', cfg );
@@ -1153,7 +1365,7 @@
 		updateQty,
 		removeItem,
 		ajax,
-		version:     '1.0.2',
+		version:     '1.0.3',
 	};
 
 } )();
@@ -1455,6 +1667,13 @@
 		const elapsed = Date.now() - lastRefresh;
 		if ( elapsed < STALE_MS ) {
 			log( 'Tab focus: cart still fresh, skipping refresh' );
+			return;
+		}
+
+		// Nothing to sync for visitors without a cart (WooCommerce sets this cookie
+		// whenever the cart has items) — avoids a pointless admin-ajax request.
+		if ( cfg.lazyInit && ! /(?:^|;\s*)woocommerce_items_in_cart=[^;0]/.test( document.cookie ) ) {
+			log( 'Tab focus: no cart cookie, skipping refresh' );
 			return;
 		}
 

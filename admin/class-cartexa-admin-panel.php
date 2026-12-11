@@ -312,16 +312,31 @@ class Panel {
 	// ─── Section Router ───────────────────────────────────────────
 
 	private function render_section( string $key ): void {
-		match ( $key ) {
-			'side-cart'     => $this->page_side_cart(),
-			'floating'      => $this->section_floating_cart(),
-			'style'         => $this->page_style(),
-			'modules'       => $this->section_modules(),
-			'triggers'      => $this->page_triggers(),
-			'notifications' => $this->section_notifications(),
-			'tools'         => $this->page_tools(),
-			default         => $this->page_side_cart(),
-		};
+		// switch (not match) keeps the file valid on PHP 7.4.
+		switch ( $key ) {
+			case 'floating':
+				$this->section_floating_cart();
+				break;
+			case 'style':
+				$this->page_style();
+				break;
+			case 'modules':
+				$this->section_modules();
+				break;
+			case 'triggers':
+				$this->page_triggers();
+				break;
+			case 'notifications':
+				$this->section_notifications();
+				break;
+			case 'tools':
+				$this->page_tools();
+				break;
+			case 'side-cart':
+			default:
+				$this->page_side_cart();
+				break;
+		}
 	}
 
 	private function get_section_title( string $key ): string {
@@ -712,7 +727,7 @@ class Panel {
 				</div>
 				<div class="cartexa-card__body">
 
-					<?php $this->row_toggle( 'enable_mini_cart', __( 'Enable cart icon', 'cartexa-smart-cart-for-woocommerce' ), __( 'Required for the [cartexa_cart_icon] shortcode and widget.', 'cartexa-smart-cart-for-woocommerce' ) ); ?>
+					<?php $this->row_toggle( 'enable_mini_cart', __( 'Enable cart icon', 'cartexa-smart-cart-for-woocommerce' ), __( 'Required for the [cartexa_cart_icon] shortcode, the widget and the Cartexa Cart Icon block.', 'cartexa-smart-cart-for-woocommerce' ) ); ?>
 
 					<!-- Icon Picker -->
 					<div class="cartexa-row">
@@ -868,7 +883,7 @@ class Panel {
 			__( 'Cart icon settings', 'cartexa-smart-cart-for-woocommerce' ),
 			array(
 				'menu'     => array( 'label' => __( 'Menu icon', 'cartexa-smart-cart-for-woocommerce' ),       'render' => array( $this, 'section_nav_menu' ) ),
-				'shortcode' => array( 'label' => __( 'Shortcode & widget', 'cartexa-smart-cart-for-woocommerce' ),                  'render' => array( $this, 'section_shortcode_block' ) ),
+				'shortcode' => array( 'label' => __( 'Shortcode, widget & block', 'cartexa-smart-cart-for-woocommerce' ),                  'render' => array( $this, 'section_shortcode_block' ) ),
 			)
 		);
 	}
@@ -1011,6 +1026,17 @@ class Panel {
 						</div>
 					</div>
 					<?php $this->row_info( __( 'Widget', 'cartexa-smart-cart-for-woocommerce' ), __( 'Appearance → Widgets → "Cartexa Cart Icon".', 'cartexa-smart-cart-for-woocommerce' ) ); ?>
+				</div>
+			</div>
+			<div class="cartexa-card">
+				<div class="cartexa-card__head">
+					<h2><?php esc_html_e( 'Block themes', 'cartexa-smart-cart-for-woocommerce' ); ?></h2>
+				</div>
+				<div class="cartexa-card__body">
+					<?php
+					$this->row_toggle( 'enable_mini_cart_block', __( 'Use Cartexa for the WooCommerce Mini-Cart block', 'cartexa-smart-cart-for-woocommerce' ), __( 'Block themes: clicking the Mini-Cart block in your header opens the Cartexa side cart instead of the WooCommerce drawer. Requires the side cart to be enabled.', 'cartexa-smart-cart-for-woocommerce' ) );
+					$this->row_info( __( 'Cartexa Cart Icon block', 'cartexa-smart-cart-for-woocommerce' ), __( 'In the Site Editor, add the "Cartexa Cart Icon" block to your header or any template.', 'cartexa-smart-cart-for-woocommerce' ) );
+					?>
 				</div>
 			</div>
 		</div>

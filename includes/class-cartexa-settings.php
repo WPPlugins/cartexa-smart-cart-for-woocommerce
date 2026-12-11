@@ -103,6 +103,7 @@ class Settings {
 			// 3. MINI CART (Header Dropdown)
 			// ══════════════════════════════════════════════════════
 			'enable_mini_cart'          => 'yes',
+			'enable_mini_cart_block'    => 'yes',           // v1.0.3: open Cartexa from the WooCommerce Mini-Cart block.
 			'cart_icon_style'           => 'bag',
 			'cart_icon_size'            => '22',
 			'mini_cart_max_items'       => '5',             // Max items shown in dropdown.
@@ -277,6 +278,55 @@ class Settings {
 
 	// ─── Sanitization ──────────────────────────────────────────────
 
+	/** Upper sanity limit for money-like settings (store currency units). */
+	const MAX_AMOUNT = 99999999.0;
+
+	/**
+	 * Turn what an admin typed into a money amount.
+	 *
+	 * Accepts "10000", "10,000", "1,00,000" (Indian grouping), "10,000.50",
+	 * "10.000,50" (European) and "10,5". A plain "(float) '10,000'" would give 10.
+	 * A single dot is always treated as a decimal point ("10.500" = 10.5).
+	 *
+	 * @param  mixed $raw Raw value.
+	 * @return float
+	 */
+	private static function parse_amount( $raw ): float {
+		if ( is_int( $raw ) || is_float( $raw ) ) {
+			return (float) $raw;
+		}
+		if ( ! is_string( $raw ) ) {
+			return 0.0;
+		}
+
+		// Drop currency symbols, spaces and signs; keep digits and separators.
+		$raw = preg_replace( '/[^\d.,]/', '', $raw );
+		if ( '' === $raw ) {
+			return 0.0;
+		}
+
+		$last_dot   = strrpos( $raw, '.' );
+		$last_comma = strrpos( $raw, ',' );
+
+		if ( false !== $last_dot && false !== $last_comma ) {
+			// Both present: the right-most one is the decimal separator.
+			if ( $last_comma > $last_dot ) {
+				$raw = str_replace( ',', '.', str_replace( '.', '', $raw ) );
+			} else {
+				$raw = str_replace( ',', '', $raw );
+			}
+		} elseif ( false !== $last_comma ) {
+			// Commas only: thousands groups ("10,000", "1,00,000") or a decimal comma ("10,5").
+			$is_grouped = preg_match( '/^\d{1,3}(,\d{3})+$/', $raw ) || preg_match( '/^\d{1,2}(,\d{2})+,\d{3}$/', $raw );
+			$raw        = $is_grouped ? str_replace( ',', '', $raw ) : str_replace( ',', '.', $raw );
+		} elseif ( preg_match( '/^\d{1,3}(\.\d{3}){2,}$/', $raw ) ) {
+			// Several dot groups ("1.000.000"): thousands separators.
+			$raw = str_replace( '.', '', $raw );
+		}
+
+		return (float) $raw;
+	}
+
 	/**
 	 * Sanitize all raw POST input before saving to DB.
 	 *
@@ -317,7 +367,7 @@ class Settings {
 			// Floating cart.
 			'enable_floating_cart',
 			// Mini cart.
-			'enable_mini_cart',
+			'enable_mini_cart', 'enable_mini_cart_block',
 			// Shipping bar.
 			'enable_shipping_bar',
 			// Trust badges.
@@ -378,7 +428,9 @@ class Settings {
 		$clean['floating_cart_offset_x'] = (string) max( 8, min( 120, (int) ( $input['floating_cart_offset_x'] ?? 24 ) ) );
 		$clean['floating_cart_offset_y'] = (string) max( 8, min( 120, (int) ( $input['floating_cart_offset_y'] ?? 24 ) ) );
 		$clean['mini_cart_max_items']  = (string) max( 1,  min( 10,  (int) ( $input['mini_cart_max_items'] ?? 5 ) ) );
-		$clean['shipping_threshold']   = (string) max( 0,  min( 9999,(float) ( $input['shipping_threshold'] ?? 0 ) ) );
+		// Amount in store currency. The cap is only a sanity limit: currencies such as
+		// BDT, INR, JPY or IDR routinely use thresholds far above 9,999.
+		$clean['shipping_threshold']   = (string) round( max( 0.0, min( self::MAX_AMOUNT, self::parse_amount( $input['shipping_threshold'] ?? 0 ) ) ), 2 );
 		$clean['scarcity_threshold']   = (string) max( 1,  min( 50,  (int) ( $input['scarcity_threshold'] ?? 5 ) ) );
 		$clean['toast_duration']       = (string) max( 1,  min( 10,  (int) ( $input['toast_duration'] ?? 3 ) ) );
 		$clean['undo_remove_duration'] = (string) max( 3,  min( 10,  (int) ( $input['undo_remove_duration'] ?? 5 ) ) );

@@ -96,7 +96,7 @@ class Widget extends \WP_Widget {
 		$cartexa_widget_html = Shortcodes::cart_icon_html(
 			array(
 				'icon'       => sanitize_key( $icon_style ),
-				'show_label' => (bool) $show_label,
+				'show_label' => $show_label,
 				'label'      => sanitize_text_field( $label_text ),
 			)
 		);

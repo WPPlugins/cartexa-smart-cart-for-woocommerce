@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cartexa-smart-cart/cart-icon",
+	"version": "1.0.3",
+	"title": "Cartexa Cart Icon",
+	"category": "woocommerce",
+	"icon": "cart",
+	"description": "A cart icon with a live item count that opens the Cartexa side cart. Use it in block-theme headers and templates.",
+	"keywords": [ "cart", "mini cart", "side cart", "woocommerce", "cartexa" ],
+	"textdomain": "cartexa-smart-cart-for-woocommerce",
+	"attributes": {
+		"iconStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"showLabel": {
+			"type": "boolean",
+			"default": false
+		},
+		"labelText": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": true,
+		"color": {
+			"text": true,
+			"background": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "file:./editor.js"
+}

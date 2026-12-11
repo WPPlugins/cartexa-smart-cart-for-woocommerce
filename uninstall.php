@@ -27,7 +27,7 @@ if ( ! file_exists( $install_file ) ) {
 
 // Minimal constant stub so included classes don't error.
 if ( ! defined( 'CARTEXA_VERSION' ) ) {
-	define( 'CARTEXA_VERSION', '1.0.2' );
+	define( 'CARTEXA_VERSION', '1.0.3' );
 }
 
 require_once $install_file;

@@ -74,6 +74,7 @@ final class Core {
 		$this->register( 'assets',   Assets::class );
 		$this->register( 'frontend', Frontend::class );  // boots Shortcodes + Widget.
 		$this->register( 'ajax',     Ajax::class );
+		$this->register( 'block',    Block::class );    // Cart Icon block + Mini-Cart block takeover.
 		$this->register( 'modules',  Modules\Loader::class ); // boots all feature modules.
 
 		if ( is_admin() ) {

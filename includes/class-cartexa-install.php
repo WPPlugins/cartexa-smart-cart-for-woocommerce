@@ -39,7 +39,7 @@ class Install {
 	 *
 	 * @var string
 	 */
-	const DB_VERSION = '1.3';
+	const DB_VERSION = '1.4';
 
 	private function __construct() {}
 
@@ -144,6 +144,10 @@ class Install {
 
 		if ( version_compare( $installed, '1.3', '<' ) ) {
 			self::upgrade_to_1_3();
+		}
+
+		if ( version_compare( $installed, '1.4', '<' ) ) {
+			self::upgrade_to_1_4();
 		}
 	}
 
@@ -268,6 +272,21 @@ class Install {
 
 		update_option( Settings::OPTION_KEY, $merged, 'no' );
 		update_option( self::DB_VERSION_KEY, '1.3', 'no' );
+	}
+
+	/**
+	 * Upgrade to DB 1.4 — v1.0.3: Mini-Cart block integration option.
+	 *
+	 * @return void
+	 */
+	private static function upgrade_to_1_4(): void {
+		$saved = get_option( Settings::OPTION_KEY, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+
+		$merged = wp_parse_args( $saved, array( 'enable_mini_cart_block' => 'yes' ) );
+
+		update_option( Settings::OPTION_KEY, $merged, 'no' );
+		update_option( self::DB_VERSION_KEY, '1.4', 'no' );
 	}
 
 	// ─── Transients ──────────────────────────────────────────────

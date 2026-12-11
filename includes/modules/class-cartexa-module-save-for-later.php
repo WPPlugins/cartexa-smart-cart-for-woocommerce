@@ -155,8 +155,9 @@ class Save_For_Later {
 			wp_send_json_error( array( 'message' => __( 'Saved item not found.', 'cartexa-smart-cart-for-woocommerce' ) ) );
 		}
 
-		$item  = $saved[ $save_key ];
-		$added = WC()->cart->add_to_cart(
+		$item           = $saved[ $save_key ];
+		$notices_before = \Cartexa\Ajax::snapshot_notices();
+		$added          = WC()->cart->add_to_cart(
 			$item['product_id'],
 			$item['quantity'],
 			$item['variation_id'],
@@ -164,8 +165,18 @@ class Save_For_Later {
 		);
 
 		if ( ! $added ) {
-			wp_send_json_error( array( 'message' => __( 'Could not restore item — it may be out of stock.', 'cartexa-smart-cart-for-woocommerce' ) ) );
+			// add_to_cart() queued its reason (e.g. out of stock) as a session notice.
+			// Show that reason in the drawer, then discard it so it doesn't reappear later.
+			$notices = function_exists( 'wc_get_notices' ) ? wc_get_notices( 'error' ) : array();
+			\Cartexa\Ajax::restore_notices( $notices_before );
+
+			$msg = ! empty( $notices[0]['notice'] )
+				? wp_strip_all_tags( $notices[0]['notice'] )
+				: __( 'Could not restore item — it may be out of stock.', 'cartexa-smart-cart-for-woocommerce' );
+			wp_send_json_error( array( 'message' => $msg ) );
 		}
+
+		\Cartexa\Ajax::restore_notices( $notices_before );
 
 		unset( $saved[ $save_key ] );
 		$this->set_saved( $saved );
